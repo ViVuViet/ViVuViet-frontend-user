@@ -15,9 +15,9 @@ export function searchTripsAPI(
 ): Promise<TripResponse[]> {
   return noAuthApi.get<TripResponse[]>("/trips", {
     params: {
-      origin_area_id: query.originAreaId,
-      destination_area_id: query.destinationAreaId,
-      departure_date: query.departureDate,
+      originAreaId: query.originAreaId,
+      destinationAreaId: query.destinationAreaId,
+      departureDate: query.departureDate,
     },
   });
 }
