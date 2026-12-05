@@ -24,8 +24,6 @@ export type BookingTripResponse = {
   expectedArrivalAt: string;
   companyId: string;
   companyName: string;
-  companyHotline: string;
-  timezone: string;
   routeId: string;
   routeCode: string;
   routeName: string;
