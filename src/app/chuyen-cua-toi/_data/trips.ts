@@ -20,7 +20,6 @@ export type Trip = {
   dropoff: string;
   route: string;
   company: string;
-  hotline: string;
   price: number;
   seats: string;
   payNote: string;

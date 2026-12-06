@@ -7,13 +7,13 @@ import {
   IconCheckCircle,
   IconClock,
   IconClose,
-  IconPhone,
   IconPin,
   IconWallet,
 } from "@/components/icons";
 import { useTripsStore } from "@/global-states/trips-store";
 import type { Trip } from "../_data/trips";
 import { formatTripPrice } from "../_data/trips";
+import { companyInitials } from "../_utils/company-initials";
 
 const CARD =
   "group relative flex w-full flex-col rounded-[var(--radius-md)] border border-[var(--slate-300)] bg-white px-[18px] pt-[15px] pb-4 shadow-[var(--shadow-xs)] transition-[transform,border-color,box-shadow] duration-[var(--dur)] ease-[var(--ease)] hover:-translate-y-0.5 hover:border-[var(--slate-400)] hover:shadow-[var(--shadow-sm)]";
@@ -59,15 +59,6 @@ const ALERT_TONE = {
 } as const;
 
 const ACTION_BTN = "btn btn-sm min-h-11";
-
-/* Chữ cái đầu tên hãng xe cho avatar */
-function companyInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return "VV";
-  const first = parts[0].charAt(0);
-  const second = parts.length > 1 ? parts[parts.length - 1].charAt(0) : "";
-  return `${first}${second}`.toUpperCase();
-}
 
 export function TripCard({ trip }: { trip: Trip }) {
   const openCancel = useTripsStore((state) => state.openCancel);
@@ -122,13 +113,6 @@ export function TripCard({ trip }: { trip: Trip }) {
             <strong className="block font-heading text-[13px] font-bold leading-[1.35] text-[var(--ink)]">
               {trip.company}
             </strong>
-            <a
-              className="flex w-fit items-center gap-[3px] text-[11px] font-semibold text-[var(--sky-800)] hover:underline"
-              href={`tel:${trip.hotline.replace(/\s/g, "")}`}
-            >
-              <IconPhone className="size-3 shrink-0 text-[var(--sky-600)]" />
-              {trip.hotline}
-            </a>
           </div>
         </div>
       </div>

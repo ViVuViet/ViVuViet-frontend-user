@@ -2,21 +2,12 @@
 
 import type { ReactNode } from "react";
 import type { BookingResponse } from "@/api/booking/api/types";
-import { IconCheck, IconCopy, IconMap, IconPhone, IconPin } from "@/components/icons";
+import { IconCopy, IconMap, IconPin } from "@/components/icons";
 import { formatClock, formatDayLabel, formatVnd } from "../_utils/format";
 import { TicketQr } from "./ticket-qr";
 
 const COPY_BTN =
   "grid size-[30px] shrink-0 place-items-center rounded-lg border border-[var(--border)] bg-white text-[var(--sky-700)] transition-colors duration-200 hover:bg-[var(--sky-50)]";
-
-/* Chữ cái đầu tên hãng xe cho avatar */
-function companyInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return "VV";
-  const first = parts[0].charAt(0);
-  const second = parts.length > 1 ? parts[parts.length - 1].charAt(0) : "";
-  return `${first}${second}`.toUpperCase();
-}
 
 export function TicketView({
   booking,
@@ -39,8 +30,6 @@ export function TicketView({
   }`;
   const seats =
     booking.tickets.map((ticket) => ticket.seatCode).join(" · ") || "—";
-  const hotlineHref = `tel:${trip.companyHotline.replace(/\s/g, "")}`;
-
   return (
     <article
       aria-labelledby="ticketHeading"
@@ -139,53 +128,6 @@ export function TicketView({
               {formatVnd(booking.quotedTotalAmount)}
             </strong>
           </div>
-        </div>
-      </div>
-
-      <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-dashed border-[var(--border)] pt-3.5 max-[520px]:flex-wrap">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="relative shrink-0">
-            <span
-              aria-hidden="true"
-              className="grid size-11 place-items-center rounded-full border-2 border-white bg-[linear-gradient(135deg,var(--navy-800),var(--sky-700))] font-heading text-[12.5px] font-bold text-white shadow-[0_4px_10px_-4px_rgba(8,20,38,0.4)]"
-            >
-              {companyInitials(trip.companyName)}
-            </span>
-            <span
-              aria-hidden="true"
-              className="absolute -right-1 -bottom-1 grid size-[17px] place-items-center rounded-full border-2 border-white bg-[var(--green-600)] text-white"
-            >
-              <IconCheck className="size-[9px]" />
-            </span>
-          </span>
-          <div className="min-w-0">
-            <strong className="block font-heading text-[13.5px] font-semibold leading-[1.35] text-[var(--ink)]">
-              {trip.companyName}
-            </strong>
-            <span className="flex items-center gap-[3px] text-[11px] text-[var(--slate-500)]">
-              <IconPhone className="size-3 shrink-0 text-[var(--sky-600)]" />
-              Hotline hãng xe
-            </span>
-          </div>
-        </div>
-
-        <div className="ml-auto inline-flex shrink-0 items-center gap-2">
-          <a
-            className="whitespace-nowrap text-sm font-semibold text-[var(--sky-800)] hover:underline"
-            href={hotlineHref}
-          >
-            {trip.companyHotline}
-          </a>
-          <button
-            aria-label="Sao chép số điện thoại hãng xe"
-            className={COPY_BTN}
-            title="Sao chép số điện thoại"
-            type="button"
-            onClick={() => copyText(trip.companyHotline)}
-          >
-            <IconCopy className="size-4" />
-            <span className="sr-only">Sao chép số điện thoại</span>
-          </button>
         </div>
       </div>
 

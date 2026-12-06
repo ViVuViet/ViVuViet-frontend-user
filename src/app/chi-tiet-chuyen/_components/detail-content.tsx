@@ -1,11 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useEffect } from "react";
-import { useTrip } from "@/api/trip/tanstack/use-trip";
-import { useTripSeatsAvailability } from "@/api/trip/tanstack/use-trip-seats-availability";
-import { useBookingDetailStore } from "@/global-states/booking-detail-store";
+import { useDetailContent } from "../_hooks/use-detail-content";
 import { BookingPanel } from "./booking-panel";
 import { DetailTrip } from "./detail-trip";
 import { SeatMapPanel } from "./seat-map";
@@ -15,16 +11,8 @@ const STATE_PANEL =
 
 /* Nội dung màn chi tiết: đọc ?trip=, tải chuyến từ API rồi dựng các khối */
 export function DetailContent() {
-  const searchParams = useSearchParams();
-  const tripId = (searchParams.get("trip") || "").trim();
-  const { data: trip, isPending, isError, refetch } = useTrip(tripId);
-  const seatsQuery = useTripSeatsAvailability(tripId ? [tripId] : []);
-  const setTripId = useBookingDetailStore((state) => state.setTripId);
-
-  /* Ghi nhận chuyến đang chọn để luồng đặt chỗ biết giữ ghế cho chuyến nào */
-  useEffect(() => {
-    setTripId(tripId || null);
-  }, [tripId, setTripId]);
+  const { tripId, trip, isPending, isError, refetch, seatsAvailability } =
+    useDetailContent();
 
   if (!tripId) {
     return (
@@ -87,7 +75,7 @@ export function DetailContent() {
     <>
       <DetailTrip
         trip={trip}
-        availableSeats={seatsQuery.availability[trip.id] ?? null}
+        availableSeats={seatsAvailability[trip.id] ?? null}
       />
 
       <div className="mt-[clamp(26px,3.5vw,40px)] grid grid-cols-[minmax(0,1fr)_400px] items-start gap-[clamp(24px,3vw,40px)] max-[1024px]:grid-cols-1">

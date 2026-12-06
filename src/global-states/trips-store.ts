@@ -1,10 +1,7 @@
 import { create } from "zustand";
 import { cancelBookingAPI } from "@/api/booking/api/cancel-booking";
 import { confirmBookingAPI } from "@/api/booking/api/confirm-booking";
-import { getMyCancelledBookingsAPI } from "@/api/booking/api/get-my-cancelled-bookings";
-import { getMyCompletedBookingsAPI } from "@/api/booking/api/get-my-completed-bookings";
-import { getMyInProgressBookingsAPI } from "@/api/booking/api/get-my-in-progress-bookings";
-import { getMyUpcomingBookingsAPI } from "@/api/booking/api/get-my-upcoming-bookings";
+import { getAllMyBookingsAPI } from "@/api/booking/api/get-all-my-bookings";
 import { ApiError } from "@/api/types";
 import type { Trip } from "@/app/chuyen-cua-toi/_data/trips";
 import { toTrip } from "@/app/chuyen-cua-toi/_utils/to-trip";
@@ -66,25 +63,17 @@ export const useTripsStore = create<TripsState>()((set, get) => ({
   actionError: null,
 
   /*
-   * Tải danh sách đặt vé của khách hàng theo 4 nhóm trạng thái chuyến
-   * (sắp tới, đang đi, hoàn thành, đã hủy) rồi gộp lại cho màn "Chuyến của tôi".
+   * Tải danh sách đặt vé của khách hàng qua endpoint `GET /me/bookings`,
+   * rồi gộp lại cho màn "Chuyến của tôi". Việc chia 4 nhóm trạng thái
+   * (sắp tới, đang đi, hoàn thành, đã hủy) được suy ra ở client từ
+   * trạng thái đơn và trạng thái chuyến (xem `tripsOfTab`, `toTrip`).
    */
   loadBookings: async () => {
     set({ status: "loading", actionError: null });
     try {
-      const [upcoming, inProgress, completed, cancelled] = await Promise.all([
-        getMyUpcomingBookingsAPI(),
-        getMyInProgressBookingsAPI(),
-        getMyCompletedBookingsAPI(),
-        getMyCancelledBookingsAPI(),
-      ]);
+      const bookings = await getAllMyBookingsAPI();
       set({
-        trips: [
-          ...upcoming,
-          ...inProgress,
-          ...completed,
-          ...cancelled,
-        ].map(toTrip),
+        trips: bookings.map(toTrip),
         status: "ready",
         completedVisible: COMPLETED_PAGE_SIZE,
       });

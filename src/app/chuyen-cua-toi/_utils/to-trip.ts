@@ -85,7 +85,6 @@ export function toTrip(booking: BookingResponse): Trip {
     dropoff: firstTicket?.dropoffAddress || trip.destinationAreaName,
     route: trip.destinationAreaName,
     company: trip.companyName,
-    hotline: trip.companyHotline,
     price: booking.quotedTotalAmount,
     seats: seatCodes.length ? `Ghế ${seatCodes.join(", ")}` : "Chưa có ghế",
     payNote: payNote(status),
