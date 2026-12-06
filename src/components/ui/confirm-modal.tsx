@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { IconClose } from "@/components/icons";
+import { useConfirmModal } from "@/hooks/use-confirm-modal";
 
 const OVERLAY =
   "fixed inset-0 z-90 flex items-center justify-center p-5 max-[400px]:p-3.5";
@@ -57,32 +58,11 @@ export function ConfirmModal({
   onConfirm,
   onClose,
 }: ConfirmModalProps) {
-  const uid = useId();
-  const titleId = `${uid}-title`;
-  const descriptionId = `${uid}-desc`;
-
-  const cardRef = useRef<HTMLDivElement>(null);
-  const lastFocusRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-
-    lastFocusRef.current = document.activeElement as HTMLElement | null;
-    cardRef.current?.focus();
-    document.body.style.overflow = "hidden";
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !loading) onClose();
-    };
-    document.addEventListener("keydown", onKeyDown);
-
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = "";
-      lastFocusRef.current?.focus();
-      lastFocusRef.current = null;
-    };
-  }, [open, onClose, loading]);
+  const { cardRef, titleId, descriptionId } = useConfirmModal({
+    open,
+    loading,
+    onClose,
+  });
 
   if (!open || typeof document === "undefined") return null;
 

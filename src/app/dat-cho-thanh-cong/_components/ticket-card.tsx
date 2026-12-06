@@ -1,48 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { useMyBooking } from "@/api/booking/tanstack/use-my-booking";
+import { useTicketCard } from "../_hooks/use-ticket-card";
 import { TicketView } from "./ticket-view";
 
 const STATE_PANEL =
   "rounded-[var(--radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-[clamp(28px,4vw,44px)_22px] text-center shadow-sm";
 
 export function TicketCard() {
-  const searchParams = useSearchParams();
-  const bookingId = (searchParams.get("booking") || "").trim();
-  const [liveText, setLiveText] = useState("");
-  const bookingQuery = useMyBooking(bookingId);
-
-  /* Sao chép qua clipboard, có dự phòng execCommand cho trình duyệt cũ */
-  const copyText = (text: string) => {
-    const done = () => setLiveText(`Đã sao chép: ${text}`);
-    const failed = () =>
-      setLiveText("Không thể sao chép tự động — hãy chép thủ công.");
-
-    const fallback = () => {
-      try {
-        const area = document.createElement("textarea");
-        area.value = text;
-        area.setAttribute("readonly", "");
-        area.className = "sr-only";
-        document.body.appendChild(area);
-        area.select();
-        document.execCommand("copy");
-        document.body.removeChild(area);
-        done();
-      } catch {
-        failed();
-      }
-    };
-
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(text).then(done, fallback);
-      return;
-    }
-    fallback();
-  };
+  const { bookingId, liveText, copyText, booking, isPending, isError, refetch } =
+    useTicketCard();
 
   const liveRegion = (
     <p aria-live="polite" className="sr-only" role="status">
@@ -69,7 +36,7 @@ export function TicketCard() {
     );
   }
 
-  if (bookingQuery.isPending) {
+  if (isPending) {
     return (
       <article className={STATE_PANEL} id="ve-dien-tu" aria-busy="true">
         <div className="flex items-center justify-center gap-2.5 text-[13.5px] font-semibold text-[var(--slate-500)]">
@@ -83,8 +50,7 @@ export function TicketCard() {
     );
   }
 
-  const booking = bookingQuery.data;
-  if (bookingQuery.isError || !booking) {
+  if (isError || !booking) {
     return (
       <article className={STATE_PANEL} id="ve-dien-tu">
         <h2 className="font-heading text-[19px] font-bold leading-[1.2] tracking-[-0.02em] text-[var(--ink)]">
@@ -97,7 +63,7 @@ export function TicketCard() {
           <button
             className="btn btn-primary"
             type="button"
-            onClick={() => bookingQuery.refetch()}
+            onClick={() => refetch()}
           >
             Thử lại
           </button>

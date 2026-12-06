@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useState } from "react";
 import { IconEye, IconEyeOff } from "@/components/icons";
+import { usePasswordVisibility } from "@/hooks/use-password-visibility";
 import { AuthField, type AuthFieldProps } from "./auth-field";
 
 const TOGGLE_BASE =
@@ -18,8 +18,7 @@ export function AuthPasswordField({
   value,
   ...fieldProps
 }: AuthPasswordFieldProps) {
-  const [visible, setVisible] = useState(false);
-  const toggle = useCallback(() => setVisible((prev) => !prev), []);
+  const { visible, toggle } = usePasswordVisibility();
 
   return (
     <AuthField

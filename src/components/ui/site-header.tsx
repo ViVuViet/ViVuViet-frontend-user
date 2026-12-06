@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
 import {
   IconChevronDown,
   IconClose,
@@ -10,10 +8,7 @@ import {
   IconMenu,
   IconUser,
 } from "@/components/icons";
-import { useLogout } from "@/api/auth/tanstack/use-logout";
-import { STORAGE_KEYS } from "@/config/constants/storage";
-import { removeItem } from "@/config/storage";
-import { useSessionStore, type SessionUser } from "@/global-states/session-store";
+import { useSiteHeader } from "@/hooks/use-site-header";
 import { Brand } from "./brand";
 import { ConfirmModal } from "./confirm-modal";
 
@@ -38,94 +33,29 @@ const DROPDOWN_ITEM_DANGER = `${DROPDOWN_ITEM} text-[var(--red-600)] hover:bg-[v
 const DROPDOWN_ICON =
   "size-[18px] text-[var(--slate-500)] transition-colors duration-[var(--dur)] ease-[var(--ease)] group-hover:text-[var(--sky-700)]";
 
-function getInitial(user: SessionUser): string {
-  const source = user.name || user.email || user.phone || "";
-  const first = source.trim().charAt(0);
-  return /[A-Za-zÀ-ỹ]/.test(first) ? first.toUpperCase() : "";
-}
-
 export function SiteHeader() {
-  const router = useRouter();
-  const user = useSessionStore((state) => state.user);
-  const clearSession = useSessionStore((state) => state.clearSession);
-  const logoutMutation = useLogout();
-
-  const [scrolled, setScrolled] = useState(false);
-  const [navOpen, setNavOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [logoutOpen, setLogoutOpen] = useState(false);
-
-  const headerRef = useRef<HTMLElement>(null);
-  const userMenuRef = useRef<HTMLDivElement>(null);
-  const userMenuBtnRef = useRef<HTMLButtonElement>(null);
-  const navToggleRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      if (menuOpen) {
-        setMenuOpen(false);
-        userMenuBtnRef.current?.focus();
-      }
-      if (navOpen) {
-        setNavOpen(false);
-        navToggleRef.current?.focus();
-      }
-    };
-
-    const onOutsideClick = (event: MouseEvent) => {
-      const target = event.target as Node;
-      if (menuOpen && !userMenuRef.current?.contains(target)) {
-        setMenuOpen(false);
-      }
-      if (navOpen && !headerRef.current?.contains(target)) {
-        setNavOpen(false);
-      }
-    };
-
-    const onResize = () => {
-      if (window.innerWidth > 900 && navOpen) setNavOpen(false);
-      if (window.innerWidth <= 900 && menuOpen) setMenuOpen(false);
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("click", onOutsideClick);
-    window.addEventListener("resize", onResize);
-
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("click", onOutsideClick);
-      window.removeEventListener("resize", onResize);
-    };
-  }, [menuOpen, navOpen]);
-
-  const hoverCapable = () =>
-    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-  const confirmLogout = () => {
-    setLogoutOpen(false);
-    setMenuOpen(false);
-    /* Thu hồi phiên trên server (không chặn UI) rồi dọn token + phiên local */
-    logoutMutation.mutate(undefined, {
-      onSettled: () => {
-        removeItem(STORAGE_KEYS.accessToken);
-        removeItem(STORAGE_KEYS.refreshToken);
-        clearSession();
-        router.push("/");
-      },
-    });
-  };
-
-  const initial = user ? getInitial(user) : "";
-  const displayName = user?.name || "Khách hàng";
-  const contact = user?.email || user?.phone || "Thành viên Vi Vu Việt";
+  const {
+    user,
+    scrolled,
+    navOpen,
+    menuOpen,
+    logoutOpen,
+    headerRef,
+    userMenuRef,
+    userMenuBtnRef,
+    navToggleRef,
+    initial,
+    displayName,
+    contact,
+    handleMenuEnter,
+    handleMenuLeave,
+    handleUserMenuClick,
+    openLogout,
+    closeLogout,
+    toggleNav,
+    closeNav,
+    confirmLogout,
+  } = useSiteHeader();
 
   return (
     <header
@@ -147,12 +77,8 @@ export function SiteHeader() {
             }`}
             id="userMenu"
             ref={userMenuRef}
-            onMouseEnter={() => {
-              if (user && hoverCapable()) setMenuOpen(true);
-            }}
-            onMouseLeave={() => {
-              if (hoverCapable()) setMenuOpen(false);
-            }}
+            onMouseEnter={handleMenuEnter}
+            onMouseLeave={handleMenuLeave}
           >
             <button
               className={`${USER_MENU_BTN} ${
@@ -166,10 +92,7 @@ export function SiteHeader() {
               aria-label="Tài khoản"
               aria-expanded={menuOpen}
               aria-controls="userDropdown"
-              onClick={() => {
-                if (hoverCapable()) setMenuOpen(true);
-                else setMenuOpen((open) => !open);
-              }}
+              onClick={handleUserMenuClick}
             >
               <span className={AVATAR_MD} aria-hidden="true">
                 {initial ? (
@@ -221,10 +144,7 @@ export function SiteHeader() {
               <button
                 className={DROPDOWN_ITEM_DANGER}
                 type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  setLogoutOpen(true);
-                }}
+                onClick={openLogout}
               >
                 <IconLogout className={`${DROPDOWN_ICON} text-[var(--red-600)] group-hover:text-[var(--red-600)]`} />
                 Đăng xuất
@@ -254,7 +174,7 @@ export function SiteHeader() {
             aria-expanded={navOpen}
             aria-controls="mobileNav"
             aria-label={navOpen ? "Đóng menu" : "Mở menu"}
-            onClick={() => setNavOpen((open) => !open)}
+            onClick={toggleNav}
           >
             {navOpen ? (
               <IconClose className="size-5" />
@@ -274,7 +194,7 @@ export function SiteHeader() {
             <Link
               className="btn btn-primary flex-1"
               href="/#dat-xe"
-              onClick={() => setNavOpen(false)}
+              onClick={closeNav}
             >
               Đặt chuyến ngay
             </Link>
@@ -298,7 +218,7 @@ export function SiteHeader() {
         icon={<IconLogout className="size-[26px]" />}
         open={logoutOpen}
         title="Đăng xuất tài khoản?"
-        onClose={() => setLogoutOpen(false)}
+        onClose={closeLogout}
         onConfirm={confirmLogout}
       />
     </header>

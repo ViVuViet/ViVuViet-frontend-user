@@ -1,15 +1,8 @@
 "use client";
 
-import {
-  useDeferredValue,
-  useId,
-  useMemo,
-  useState,
-  type KeyboardEvent,
-} from "react";
 import type { AreaResponse } from "@/api/area/api/get-areas";
-import { useAreas } from "@/api/area/tanstack/use-areas";
 import { IconPin } from "@/components/icons";
+import { useAreaField } from "../_hooks/use-area-field";
 
 const DROPDOWN =
   "scroll-area absolute inset-x-0 top-[calc(100%+4px)] z-[5] max-h-[248px] overflow-auto rounded-[12px] border border-[var(--border)] bg-white p-1 shadow-[0_18px_40px_-20px_rgba(8,20,38,0.35)]";
@@ -20,9 +13,6 @@ const OPTION =
 const OPTION_ACTIVE = "bg-[var(--sky-50)] text-[var(--sky-800)]";
 
 const HINT = "px-3 py-2.5 text-[12.5px] font-medium text-[var(--slate-500)]";
-
-/* Số gợi ý tối đa render mỗi lần, tránh danh sách quá nặng khi chưa gõ từ khóa */
-const MAX_OPTIONS = 50;
 
 const AREA_TYPE_LABEL: Record<string, string> = {
   city: "Thành phố",
@@ -66,68 +56,21 @@ export function AreaField({
   onInput,
   onPick,
 }: AreaFieldProps) {
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(-1);
-  const listId = useId();
-
-  /* Trì hoãn từ khóa để không gọi API theo từng ký tự (không dùng timer) */
-  const deferred = useDeferredValue(value.trim());
-  /* Mở ô là hiện danh sách ngay: chưa gõ thì lấy toàn bộ, gõ tới đâu lọc tới đó */
-  const enabled = open;
-
-  const { data, isFetching, isError } = useAreas(
-    { keyword: deferred || undefined },
-    { enabled, staleTime: 60_000 },
-  );
-
-  const options = useMemo(() => {
-    const seen = new Set<string>();
-    const unique = (data ?? []).filter((area) => {
-      const key = area.name.trim().toLowerCase();
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-    return unique.slice(0, MAX_OPTIONS);
-  }, [data]);
-
-  const truncated = (data?.length ?? 0) > MAX_OPTIONS;
-
-  /* Kẹp chỉ số đang chọn theo danh sách gợi ý hiện tại (không cần effect) */
-  const activeIndex = active >= 0 && active < options.length ? active : -1;
-
-  const showList = open;
-
-  const pick = (area: AreaResponse) => {
-    onPick(area);
-    setOpen(false);
-    setActive(-1);
-  };
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      setOpen(true);
-      setActive((prev) => Math.min(prev + 1, options.length - 1));
-      return;
-    }
-    if (event.key === "ArrowUp") {
-      event.preventDefault();
-      setActive((prev) => Math.max(prev - 1, -1));
-      return;
-    }
-    if (event.key === "Enter") {
-      if (showList && activeIndex >= 0 && options[activeIndex]) {
-        event.preventDefault();
-        pick(options[activeIndex]);
-      }
-      return;
-    }
-    if (event.key === "Escape") {
-      setOpen(false);
-      setActive(-1);
-    }
-  };
+  const {
+    listId,
+    showList,
+    activeIndex,
+    options,
+    truncated,
+    isFetching,
+    isError,
+    pick,
+    handleChange,
+    handleFocus,
+    handleBlur,
+    handleOptionEnter,
+    handleKeyDown,
+  } = useAreaField({ value, onInput, onPick });
 
   return (
     <div>
@@ -155,17 +98,10 @@ export function AreaField({
           autoComplete="off"
           placeholder={placeholder}
           value={value}
-          onChange={(event) => {
-            onInput(event.target.value);
-            setOpen(true);
-            setActive(-1);
-          }}
-          onFocus={() => setOpen(true)}
-          onClick={() => setOpen(true)}
-          onBlur={() => {
-            setOpen(false);
-            setActive(-1);
-          }}
+          onChange={(event) => handleChange(event.target.value)}
+          onFocus={handleFocus}
+          onClick={handleFocus}
+          onBlur={handleBlur}
           onKeyDown={handleKeyDown}
         />
 
@@ -188,7 +124,7 @@ export function AreaField({
                     event.preventDefault();
                     pick(area);
                   }}
-                  onMouseEnter={() => setActive(index)}
+                  onMouseEnter={() => handleOptionEnter(index)}
                 >
                   <span className="truncate">{area.name}</span>
                   <span className="shrink-0 text-[11px] font-semibold text-[var(--slate-400)]">

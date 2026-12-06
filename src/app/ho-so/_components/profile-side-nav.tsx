@@ -1,14 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { useLogout } from "@/api/auth/tanstack/use-logout";
 import { IconLogout, IconRoute, IconUser } from "@/components/icons";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
-import { STORAGE_KEYS } from "@/config/constants/storage";
-import { removeItem } from "@/config/storage";
-import { useSessionStore } from "@/global-states/session-store";
+import { useProfileSideNav } from "../_hooks/use-profile-side-nav";
 
 const NAV_ITEM =
   "group flex min-h-11 items-center gap-[11px] rounded-[var(--radius-xs)] px-[13px] text-sm font-semibold transition-[background,color] duration-[var(--dur)] ease-[var(--ease)]";
@@ -28,23 +23,8 @@ const NAV_ICON_EXIT =
   "size-[18px] shrink-0 text-[var(--slate-400)] transition-colors duration-[var(--dur)] ease-[var(--ease)] group-hover:text-[var(--red-600)]";
 
 export function ProfileSideNav() {
-  const router = useRouter();
-  const clearSession = useSessionStore((state) => state.clearSession);
-  const logoutMutation = useLogout();
-  const [logoutOpen, setLogoutOpen] = useState(false);
-
-  const confirmLogout = () => {
-    setLogoutOpen(false);
-    /* Thu hồi phiên trên server (không chặn UI) rồi dọn token + phiên local */
-    logoutMutation.mutate(undefined, {
-      onSettled: () => {
-        removeItem(STORAGE_KEYS.accessToken);
-        removeItem(STORAGE_KEYS.refreshToken);
-        clearSession();
-        router.push("/");
-      },
-    });
-  };
+  const { logoutOpen, openLogout, closeLogout, confirmLogout } =
+    useProfileSideNav();
 
   return (
     <aside className="sticky top-[calc(var(--header-h)+20px)] grid gap-4 max-[900px]:static">
@@ -63,7 +43,7 @@ export function ProfileSideNav() {
         <button
           className={NAV_ITEM_EXIT}
           type="button"
-          onClick={() => setLogoutOpen(true)}
+          onClick={openLogout}
         >
           <IconLogout className={NAV_ICON_EXIT} />
           Đăng xuất
@@ -78,7 +58,7 @@ export function ProfileSideNav() {
         icon={<IconLogout className="size-[26px]" />}
         open={logoutOpen}
         title="Đăng xuất tài khoản?"
-        onClose={() => setLogoutOpen(false)}
+        onClose={closeLogout}
         onConfirm={confirmLogout}
       />
     </aside>

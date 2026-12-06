@@ -1,12 +1,7 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
-import { useTripSeats } from "@/api/trip/tanstack/use-trip-seats";
-import {
-  MAX_SEATS,
-  useBookingDetailStore,
-} from "@/global-states/booking-detail-store";
-import { toSeatLayout } from "../_utils/to-seat-layout";
+import { MAX_SEATS } from "@/global-states/booking-detail-store";
+import { useSeatMap } from "../_hooks/use-seat-map";
 import { PanelHead } from "./panel-head";
 import { SeatArt } from "./seat-art";
 import { SeatButton } from "./seat-button";
@@ -30,38 +25,16 @@ const AISLE_VAR = "[--aisle-w:16px] max-[520px]:[--aisle-w:12px]";
 
 const WHEEL_BASE = "absolute w-[7px] h-5 rounded bg-[var(--slate-400)] opacity-80 max-[520px]:w-1.5 max-[520px]:h-4";
 
-/* Cột lối đi hẹp cố định, cột ghế chia đều — khớp cấu hình lưới ở admin. */
-function gridTemplate(aisleColumns: boolean[]): string {
-  return aisleColumns
-    .map((isAisle) => (isAisle ? "var(--aisle-w)" : "1fr"))
-    .join(" ");
-}
-
 export function SeatMapPanel({ tripId }: { tripId: string }) {
-  const selectedSeats = useBookingDetailStore((state) => state.selectedSeats);
-  const pendingBookingId = useBookingDetailStore(
-    (state) => state.pendingBookingId,
-  );
-  const pruneSeats = useBookingDetailStore((state) => state.pruneSeats);
-  const { data, isPending, isError, refetch } = useTripSeats(tripId);
-
-  /* Ghế vừa bị giữ/đặt ở nơi khác thì bỏ khỏi lựa chọn hiện tại */
-  useEffect(() => {
-    if (!data) return;
-    pruneSeats(
-      data.filter((seat) => seat.available).map((seat) => seat.id),
-    );
-  }, [data, pendingBookingId, pruneSeats]);
-
-  const layout = useMemo(() => toSeatLayout(data ?? []), [data]);
-  const template = useMemo(
-    () => gridTemplate(layout.aisleColumns),
-    [layout.aisleColumns]
-  );
-
-  const seatLabel = selectedSeats.length
-    ? selectedSeats.map((seat) => seat.seatCode).join(", ")
-    : "chưa có ghế nào";
+  const {
+    selectedSeats,
+    layout,
+    template,
+    seatLabel,
+    isPending,
+    isError,
+    refetch,
+  } = useSeatMap(tripId);
 
   return (
     <section aria-label="Chọn ghế" id="chon-ghe">
