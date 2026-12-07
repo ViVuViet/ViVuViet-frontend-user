@@ -27,28 +27,28 @@ describe("format (kết quả tìm chuyến) — biên dữ liệu xấu", () =>
     expect(formatTime(90.5)).toBe("01:30.5");
   });
 
-  it.fails(
+  it(
     "BUG-CUS-04: formatTime(NaN) phải kẹp về 00:00 thay vì 'NaN:NaN'",
     () => {
       expect(formatTime(Number.NaN)).toBe("00:00");
     },
   );
 
-  it.fails(
+  it(
     "BUG-CUS-04: formatTimeRange(NaN, 720) phải tránh lộ 'NaN:NaN'",
     () => {
       expect(formatTimeRange(Number.NaN, 720)).toBe("00:00 – 12:00");
     },
   );
 
-  it.fails(
+  it(
     "BUG-CUS-06: formatPrice(NaN) không được trả 'NaNđ'",
     () => {
       expect(formatPrice(Number.NaN)).toBe("0đ");
     },
   );
 
-  it.fails(
+  it(
     "BUG-CUS-06: formatPrice(Infinity) không được trả '∞đ'",
     () => {
       expect(formatPrice(Number.POSITIVE_INFINITY)).toBe("0đ");
@@ -61,7 +61,7 @@ describe("format (kết quả tìm chuyến) — biên dữ liệu xấu", () =>
     expect(formatDateLabel("abc")).toBe("");
   });
 
-  it.fails(
+  it(
     "BUG-CUS-05: formatDateLabel từ chối ngày không tồn tại (2026-02-30)",
     () => {
       expect(formatDateLabel("2026-02-30")).toBe("");

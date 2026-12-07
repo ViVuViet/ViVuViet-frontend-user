@@ -86,7 +86,7 @@ describe("validators — form tìm chuyến", () => {
     ).toBe("date");
   });
 
-  it.fails(
+  it(
     "BUG-CUS-01: từ chối ngày không tồn tại trên lịch (2026-02-30)",
     () => {
       // JS tự cuộn 2026-02-30 thành 2026-03-02 nên validateBooking hiện chấp nhận.

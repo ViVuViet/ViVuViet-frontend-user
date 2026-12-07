@@ -1,7 +1,8 @@
 /* Định dạng thời gian/giá cho màn chi tiết chuyến, đối chiếu dữ liệu từ API */
 
 export function formatVnd(value: number): string {
-  return `${value.toLocaleString("vi-VN")}đ`;
+  const safe = Number.isFinite(value) ? value : 0;
+  return `${safe.toLocaleString("vi-VN")}đ`;
 }
 
 /* Giờ:phút từ mốc thời gian ISO */
@@ -55,7 +56,7 @@ export function seatBadge(
   salesStatus: string,
   availableSeats: number | null,
 ): { text: string; tone: "green" | "orange" } {
-  if (availableSeats === null || salesStatus !== "OPEN") {
+  if (availableSeats === null || !Number.isFinite(availableSeats) || salesStatus !== "OPEN") {
     return salesBadge(salesStatus);
   }
   if (availableSeats <= 0) return { text: "Hết ghế", tone: "orange" };
