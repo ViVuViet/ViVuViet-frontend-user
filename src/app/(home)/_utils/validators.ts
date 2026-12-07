@@ -57,7 +57,11 @@ export function validateBooking(
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  if (Number.isNaN(selected.getTime()) || selected < today) {
+  if (
+    Number.isNaN(selected.getTime()) ||
+    toISODate(selected) !== draft.date ||
+    selected < today
+  ) {
     return {
       field: "date",
       message: "Ngày đi không hợp lệ. Vui lòng chọn từ hôm nay.",

@@ -25,7 +25,7 @@ describe("readNextPath (đăng nhập)", () => {
     expect(readNextPath()).toBe("/");
   });
 
-  it.fails(
+  it(
     "BUG-CUS-03: phải chặn backslash-based redirect (/%5Cevil.com)",
     () => {
       window.history.replaceState({}, "", "/?next=%2F%5Cevil.com");

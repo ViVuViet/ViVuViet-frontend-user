@@ -16,6 +16,8 @@ const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 const PHONE_MIN_DIGITS = 9;
 
+const PASSWORD_MIN_LENGTH = 8;
+
 /* Kiểm tra hợp lệ của một ô ở màn đăng ký (dùng cả khi blur lẫn khi submit) */
 export function validateRegisterField(
   field: RegisterField,
@@ -26,6 +28,7 @@ export function validateRegisterField(
   if (field === "email") return EMAIL_PATTERN.test(trimmed);
   if (field === "phone")
     return trimmed.replace(/\D/g, "").length >= PHONE_MIN_DIGITS;
+  if (field === "password") return trimmed.length >= PASSWORD_MIN_LENGTH;
   return true;
 }
 

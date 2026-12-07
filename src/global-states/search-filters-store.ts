@@ -29,7 +29,8 @@ export const useSearchFiltersStore = create<SearchFiltersState>()((set) => ({
   setTimeFrom: (value) =>
     set((state) => {
       const hi = state.timeTo;
-      let lo = Math.max(0, Math.min(value, MAX_TIME));
+      const safe = Number.isFinite(value) ? value : 0;
+      let lo = Math.max(0, Math.min(safe, MAX_TIME));
       if (hi - lo < MIN_GAP) lo = Math.max(0, hi - MIN_GAP);
       return { timeFrom: lo, page: 1 };
     }),
@@ -37,7 +38,8 @@ export const useSearchFiltersStore = create<SearchFiltersState>()((set) => ({
   setTimeTo: (value) =>
     set((state) => {
       const lo = state.timeFrom;
-      let hi = Math.max(0, Math.min(value, MAX_TIME));
+      const safe = Number.isFinite(value) ? value : MAX_TIME;
+      let hi = Math.max(0, Math.min(safe, MAX_TIME));
       if (hi - lo < MIN_GAP) hi = Math.min(MAX_TIME, lo + MIN_GAP);
       return { timeTo: hi, page: 1 };
     }),

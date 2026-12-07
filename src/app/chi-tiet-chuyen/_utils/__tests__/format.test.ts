@@ -74,7 +74,7 @@ describe("format — chi tiết chuyến", () => {
     });
   });
 
-  it.fails(
+  it(
     "BUG-CUS-07: seatBadge(OPEN, NaN) không được hiển thị 'Còn NaN ghế'",
     () => {
       expect(seatBadge("OPEN", Number.NaN).text).toBe("Đang mở bán");

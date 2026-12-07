@@ -28,11 +28,11 @@ describe("register-validators", () => {
   it("các ô còn lại chỉ cần không rỗng", () => {
     expect(validateRegisterField("fullname", "Nguyễn Văn A")).toBe(true);
     expect(validateRegisterField("fullname", "  ")).toBe(false);
-    expect(validateRegisterField("password", "x")).toBe(true);
+    expect(validateRegisterField("password", "12345678")).toBe(true);
     expect(validateRegisterField("confirm", "x")).toBe(true);
   });
 
-  it.fails(
+  it(
     "BUG-CUS-02: mật khẩu ngắn hơn 8 ký tự phải bị từ chối (placeholder ghi 'Ít nhất 8 ký tự')",
     () => {
       expect(validateRegisterField("password", "1234567")).toBe(false);
@@ -66,7 +66,7 @@ describe("readNextPath — chống open-redirect", () => {
     expect(readNextPath()).toBe("/");
   });
 
-  it.fails(
+  it(
     "BUG-CUS-03: phải chặn backslash-based redirect (/%5Cevil.com)",
     () => {
       setSearch("?next=%2F%5Cevil.com");

@@ -45,7 +45,7 @@ describe("withSeatAvailability — biên số ghế", () => {
     expect(withSeatAvailability(paused, 3)).toBe(paused);
   });
 
-  it.fails(
+  it(
     "BUG-CUS-07: withSeatAvailability(ride, NaN) không được hiển thị 'Còn NaN ghế'",
     () => {
       const ride = toRide(makeTrip());

@@ -76,7 +76,12 @@ export function withSeatAvailability(
   ride: Ride,
   availableSeats: number | null,
 ): Ride {
-  if (availableSeats === null || ride.salesStatus !== "OPEN") return ride;
+  if (
+    availableSeats === null ||
+    !Number.isFinite(availableSeats) ||
+    ride.salesStatus !== "OPEN"
+  )
+    return ride;
 
   if (availableSeats <= 0) {
     return { ...ride, badgeText: "Hết ghế", badgeTone: "orange" };
