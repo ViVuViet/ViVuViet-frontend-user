@@ -37,10 +37,15 @@ function seatPosition(seat: TripSeatResponse): SeatPosition | null {
 
   const match = /^([A-Za-z])(\d+)$/.exec(seat.seatCode.trim());
   if (match) {
-    return {
-      row: match[1].toUpperCase().charCodeAt(0) - "A".charCodeAt(0) + 1,
-      column: Number(match[2]),
-    };
+    const column = Number(match[2]);
+    /* Lưới ghế đánh cột từ 1; mã kiểu "A00" (cột 0) là dữ liệu sai → bỏ qua
+     * thay vì đặt nhầm vào ô lối đi. */
+    if (column >= 1) {
+      return {
+        row: match[1].toUpperCase().charCodeAt(0) - "A".charCodeAt(0) + 1,
+        column,
+      };
+    }
   }
 
   return null;

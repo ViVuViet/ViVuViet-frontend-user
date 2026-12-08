@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useBookingFormStore } from "../booking-form-store";
+import { useSearchFiltersStore } from "../search-filters-store";
 
 function resetStore() {
   useBookingFormStore.setState({
@@ -107,6 +108,30 @@ describe("booking-form-store — form đặt xe trang chủ", () => {
     const params = new URLSearchParams(result.query);
     expect(params.has("fromId")).toBe(false);
     expect(params.has("toId")).toBe(false);
+  });
+
+  it("BUG-CUS-16: tìm chuyến mới đưa bộ lọc kết quả về mặc định", () => {
+    useSearchFiltersStore.setState({
+      sort: "gia",
+      timeFrom: 480,
+      timeTo: 600,
+      page: 3,
+    });
+
+    useBookingFormStore.setState({
+      origin: "Hà Nội",
+      destination: "Vinh",
+      date: "2026-01-20",
+    });
+
+    const result = useBookingFormStore.getState().startSearch();
+    expect(result.ok).toBe(true);
+
+    const filters = useSearchFiltersStore.getState();
+    expect(filters.sort).toBe("gio");
+    expect(filters.timeFrom).toBe(0);
+    expect(filters.timeTo).toBe(1440);
+    expect(filters.page).toBe(1);
   });
 
   it("đổi chiều tuyến hoán đổi điểm đi/đến, id và tự tắt trạng thái swapping", () => {

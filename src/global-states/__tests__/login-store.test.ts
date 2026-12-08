@@ -157,4 +157,53 @@ describe("login-store — validate + gọi API đăng nhập", () => {
 
     expect(useSessionStore.getState().user).toEqual({ name: "a@x.com" });
   });
+
+  it("chặn double-submit trong lúc chờ chuyển hướng", async () => {
+    let loginCalls = 0;
+    server.use(
+      http.post(`${base}/auth/login`, () => {
+        loginCalls += 1;
+        return HttpResponse.json(
+          envelope({
+            tokenType: "Bearer",
+            accessToken: "access-1",
+            refreshToken: "refresh-1",
+            expiresIn: 3600,
+          }),
+        );
+      }),
+      http.get(`${base}/me`, () =>
+        HttpResponse.json(
+          envelope({
+            id: "u1",
+            fullName: "Nguyễn Văn A",
+            email: "a@x.com",
+            phone: "0912345678",
+          }),
+        ),
+      ),
+    );
+
+    useLoginStore.getState().setField("identifier", "a@x.com");
+    useLoginStore.getState().setField("password", "12345678");
+
+    expect(useLoginStore.getState().submit(() => {})).toEqual({
+      ok: true,
+      field: null,
+    });
+
+    await vi.waitFor(() => {
+      expect(useLoginStore.getState().status?.type).toBe("success");
+    });
+
+    /* Đang chờ chuyển hướng: loading vẫn giữ để khoá nút */
+    expect(useLoginStore.getState().loading).toBe(true);
+    expect(useLoginStore.getState().submit(() => {})).toEqual({
+      ok: false,
+      field: null,
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 650));
+    expect(loginCalls).toBe(1);
+  });
 });

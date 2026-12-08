@@ -5,6 +5,7 @@ import {
   tomorrowISO,
   type BookingField,
 } from "@/app/(home)/_utils/validators";
+import { useSearchFiltersStore } from "./search-filters-store";
 
 export type FormStatus = {
   type: "info" | "error" | "success";
@@ -169,6 +170,9 @@ export const useBookingFormStore = create<BookingFormState>()((set, get) => ({
     }
 
     set({ invalidField: null, status: null });
+
+    /* Tìm chuyến mới → bộ lọc giờ/sắp xếp/trang của lần tìm trước phải về mặc định */
+    useSearchFiltersStore.getState().resetFilters();
 
     const params = new URLSearchParams({
       from: origin.trim(),

@@ -100,7 +100,11 @@ export const useRegisterStore = create<RegisterState>()((set, get) => ({
   },
 
   submit: (onRedirect) => {
-    const { values } = get();
+    const { values, loading } = get();
+
+    /* Chặn bấm đúp khi đang gọi API hoặc đang chờ chuyển hướng */
+    if (loading) return { ok: false, field: null };
+
     const invalid: Partial<Record<RegisterField, boolean>> = {};
     let firstInvalid: RegisterField | null = null;
 
@@ -143,7 +147,6 @@ export const useRegisterStore = create<RegisterState>()((set, get) => ({
         });
 
         set({
-          loading: false,
           status: {
             type: "success",
             message: "Tạo tài khoản thành công! Vui lòng đăng nhập.",

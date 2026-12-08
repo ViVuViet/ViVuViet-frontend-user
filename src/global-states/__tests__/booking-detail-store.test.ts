@@ -204,4 +204,51 @@ describe("booking-detail-store — đặt chỗ màn chi tiết chuyến", () =>
     );
     expect(useBookingDetailStore.getState().status?.type).toBe("success");
   });
+
+  it("cancelFlow xoá PII (tên/SĐT/địa chỉ) và ghế đã chọn khi rời màn", () => {
+    useBookingDetailStore.setState({
+      tripId: "trip-1",
+      selectedSeats: [{ id: "seat-1", seatCode: "A01" }],
+      values: {
+        name: "Nguyễn Văn A",
+        phone: "0912345678",
+        pickup: "12 Lê Lợi",
+        dropoff: "45 Quang Trung",
+      },
+      agree: true,
+      status: { type: "error", message: "lỗi cũ" },
+    });
+
+    useBookingDetailStore.getState().cancelFlow();
+
+    const state = useBookingDetailStore.getState();
+    expect(state.values).toEqual({
+      name: "",
+      phone: "",
+      pickup: "",
+      dropoff: "",
+    });
+    expect(state.selectedSeats).toEqual([]);
+    expect(state.agree).toBe(false);
+    expect(state.status).toBeNull();
+  });
+
+  it("sau cancelFlow, guest mở lại cùng chuyến không thấy dữ liệu người trước", () => {
+    useBookingDetailStore.setState({
+      tripId: "trip-1",
+      values: {
+        name: "Nguyễn Văn A",
+        phone: "0912345678",
+        pickup: "12 Lê Lợi",
+        dropoff: "45 Quang Trung",
+      },
+    });
+
+    useBookingDetailStore.getState().cancelFlow();
+    /* Mở lại đúng chuyến cũ: setTripId early-return nhưng dữ liệu đã bị xoá */
+    useBookingDetailStore.getState().setTripId("trip-1");
+
+    expect(useBookingDetailStore.getState().values.name).toBe("");
+    expect(useBookingDetailStore.getState().values.phone).toBe("");
+  });
 });

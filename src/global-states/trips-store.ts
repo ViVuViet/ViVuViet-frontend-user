@@ -35,6 +35,8 @@ type TripsState = {
   closeCancel: () => void;
   confirmCancel: () => Promise<void>;
   confirmBooking: (tripId: string) => Promise<void>;
+  /* Xoá toàn bộ dữ liệu chuyến (dùng khi đăng xuất / đổi tài khoản) */
+  reset: () => void;
 };
 
 let loadMoreTimer: number | null = null;
@@ -150,6 +152,26 @@ export const useTripsStore = create<TripsState>()((set, get) => ({
     } catch (error) {
       set({ confirmingId: null, actionError: errorMessage(error) });
     }
+  },
+
+  reset: () => {
+    if (loadMoreTimer) {
+      window.clearTimeout(loadMoreTimer);
+      loadMoreTimer = null;
+    }
+    set({
+      trips: [],
+      tab: "sap-toi",
+      search: "",
+      routeFilter: "all",
+      status: "loading",
+      completedVisible: COMPLETED_PAGE_SIZE,
+      loadingMore: false,
+      cancelTargetId: null,
+      cancelProcessing: false,
+      confirmingId: null,
+      actionError: null,
+    });
   },
 }));
 

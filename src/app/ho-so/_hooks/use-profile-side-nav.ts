@@ -6,6 +6,7 @@ import { useLogout } from "@/api/auth/tanstack/use-logout";
 import { STORAGE_KEYS } from "@/config/constants/storage";
 import { removeItem } from "@/config/storage";
 import { useSessionStore } from "@/global-states/session-store";
+import { resetSessionStores } from "@/global-states/reset-stores";
 
 /*
  * Quản lý hộp thoại xác nhận đăng xuất ở menu tài khoản: trạng thái mở, đóng và
@@ -29,6 +30,8 @@ export function useProfileSideNav() {
         removeItem(STORAGE_KEYS.accessToken);
         removeItem(STORAGE_KEYS.refreshToken);
         clearSession();
+        /* Xoá PII hồ sơ/đặt chỗ của phiên vừa kết thúc */
+        resetSessionStores();
         router.push("/");
       },
     });

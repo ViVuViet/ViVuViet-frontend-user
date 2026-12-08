@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RequireAuth } from "@/components/auth";
 import { SiteShell } from "@/components/layout/site-shell";
 import { ProfilePage } from "./_components/profile-page";
 
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
 export default function HoSoPage() {
   return (
     <SiteShell>
-      <ProfilePage />
+      <RequireAuth>
+        <ProfilePage />
+      </RequireAuth>
     </SiteShell>
   );
 }

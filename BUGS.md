@@ -1,187 +1,130 @@
-# Bug report — Vi Vu Việt (nmcnpm) — Cổng hành khách
+# Bug report — Vi Vu Việt (nmcnpm) — Cổng hành khách (client)
 
-Kết quả sau khi chạy suite Vitest (`npm run test`): **248/248 case pass** (43
-file), trong đó 13 case `it.fails` khoá các bug dưới đây (test **cố tình viết theo
-hợp đồng đúng** nên đang đỏ; khi sửa code, các case này sẽ chuyển thành pass và
-cần đổi `it.fails` → `it`).
+Cập nhật sau đợt **fix toàn bộ bug + rà soát lại bằng subagent + bổ sung test hồi
+quy**. Baseline hiện tại: `npm run test` → **76 file / 394 case pass**
+(trước đợt này: 72 file / 371 case), `npx tsc --noEmit` sạch, `npm run lint` chỉ
+còn 1 warning `<img>` có sẵn (`src/components/ui/brand.tsx`).
 
-> Bổ sung đợt test mở rộng (biên/lắt léo): thêm bug **BUG-CUS-04 … 08** và nhiều
-> case biên cho formatters, seat badge, store filters, API endpoints, hooks.
+## Trạng thái các bug
 
-Nguyên tắc áp dụng (`TESTS-AGENTS.MD` §0.2): đã đọc code, kết luận **code sai**
-so với hợp đồng/UI, **giữ test làm bằng chứng + regression**, không sửa code
-trong phạm vi task test.
+**TẤT CẢ bug BUG-CUS-01 … BUG-CUS-20 đã được FIX** và đã có **test hồi quy** (case
+tên có tiền tố `BUG-CUS-xx`) để không lặp lại. Không còn bug chức năng nào đang
+mở. Chi tiết nhóm cũ (01–08) giữ nguyên; nhóm mới (09–13 fix đợt đầu, 14–20 fix
+sau khi subagent rà soát) ghi kèm bằng chứng.
 
----
+### Nhóm BUG-CUS-01 … 08 (đã fix từ trước)
 
-## BUG-CUS-01 — `validateBooking` chấp nhận ngày không tồn tại trên lịch
+- BUG-CUS-01 — `validateBooking` kiểm tra round-trip ngày —
+  `(home)/_utils/validators.ts`.
+- BUG-CUS-02 — `validateRegisterField` buộc mật khẩu ≥ 8 ký tự
+  (`PASSWORD_MIN_LENGTH`) — `dang-ky/_utils/register-validators.ts`.
+- BUG-CUS-03 — `readNextPath` chặn `\` và ký tự điều khiển —
+  `dang-nhap/_utils/next-path.ts`.
+- BUG-CUS-04/05/06 — `formatTime`/`formatTimeRange`/`formatDateLabel`/`formatPrice`
+  kẹp `NaN`/`Infinity` — các `_utils/format.ts`.
+- BUG-CUS-07 — `withSeatAvailability`/`seatBadge` bỏ qua số ghế không hữu hạn —
+  `ket-qua-tim-chuyen/_utils/to-ride.ts`, `chi-tiet-chuyen/_utils/format.ts`.
+- BUG-CUS-08 — `search-filters-store` kẹp `NaN` cho `setTimeFrom/setTimeTo` —
+  `global-states/search-filters-store.ts`.
 
-- **Mức**: Trung bình (dữ liệu xấu lọt qua bước validate).
-- **Vị trí**: `src/app/(home)/_utils/validators.ts:56-65`.
-- **Mô tả**: ngày được dựng bằng `new Date(`${draft.date}T00:00:00`)`. JS tự
-  cuốn ngày không hợp lệ (ví dụ `2026-02-30` → `2026-03-02`) nên không rơi vào
-  `Number.isNaN` và luôn lớn hơn hôm nay ⇒ được coi là hợp lệ.
-- **Input**: `{ origin: "Hà Nội", destination: "Vinh", date: "2026-02-30" }`.
-- **Thực tế**: `validateBooking(...) === null` (hợp lệ), cho tìm chuyến với
-  ngày 02/03 thay vì báo lỗi.
-- **Mong đợi**: `{ field: "date", message: "Ngày đi không hợp lệ. Vui lòng chọn từ hôm nay." }`.
-- **Test**: `src/app/(home)/_utils/__tests__/validators.test.ts` →
-  `it.fails("BUG-CUS-01 ...")`.
-- **Hướng sửa gợi ý**: kiểm tra round-trip — dựng `Date` rồi so lại
-  `getFullYear()/getMonth()/getDate()` với chuỗi gốc trước khi so sánh `today`.
+### Nhóm BUG-CUS-09 … 13 (fix đợt đầu)
 
----
+- **BUG-CUS-09 — Hồ sơ không reset khi đăng xuất ⇒ lộ PII người dùng trước.**
+  - Fix: thêm `reset()` + `ownerId` (guard hydrate theo **danh tính tài khoản**,
+    không chỉ `savedAt > 0`) trong `global-states/profile-store.ts`; gọi
+    `resetSessionStores()` trong `hooks/use-site-header.ts` và
+    `ho-so/_hooks/use-profile-side-nav.ts`.
+  - Test: `global-states/__tests__/profile-store.test.ts` (reset / đổi tài khoản),
+    `ho-so/_components/__tests__/profile-side-nav.test.tsx`,
+    `components/ui/__tests__/site-header.test.tsx`.
 
-## BUG-CUS-02 — Mật khẩu đăng ký không có ràng buộc độ dài tối thiểu
+- **BUG-CUS-10 — Store chi tiết đặt chỗ giữ tên/SĐT/địa chỉ sau khi rời màn.**
+  - Fix: `booking-detail-store.cancelFlow()` xoá `values`/`selectedSeats`/`agree`
+    (được gọi khi unmount ở `chi-tiet-chuyen/_hooks/use-booking-panel.ts`).
+  - Test: `global-states/__tests__/booking-detail-store.test.ts`.
 
-- **Mức**: Trung bình (mismatch giữa UI và validate; mật khẩu yếu lọt lên server).
-- **Vị trí**: `src/app/dang-ky/_utils/register-validators.ts:20-30`
-  (`validateRegisterField` trả `true` cho mọi `password` không rỗng).
-- **Mô tả**: input mật khẩu có placeholder **"Ít nhất 8 ký tự"**
-  (`src/app/dang-ky/_components/register-form.tsx`) nhưng validate chỉ kiểm tra
-  `trimmed` khác rỗng.
-- **Input**: `validateRegisterField("password", "1234567")` (7 ký tự).
-- **Thực tế**: `true` (hợp lệ).
-- **Mong đợi**: `false` khi `< 8` ký tự; `true` khi `>= 8`.
-- **Test**: `src/app/dang-ky/_utils/__tests__/register-validators.test.ts` →
-  `it.fails("BUG-CUS-02 ...")`.
-- **Hướng sửa gợi ý**: thêm `PASSWORD_MIN_LENGTH = 8` và kiểm tra trong
-  `validateRegisterField` (nhánh `field === "password"`), đồng bộ message lỗi.
-- **Đối chiếu backend** (`ViVuViet-backend`,
-  `.../dto/request/auth/RegisterRequest.java:28-30`): BE chỉ ràng buộc
-  `@NotBlank` + `@Size(min = 6, max = 100, message = "Mật khẩu phải từ 6 đến 100 ký tự")`;
-  `AuthServiceImpl.register` không kiểm tra độ phức tạp (không yêu cầu hoa/số/ký
-  tự đặc biệt). Tức hợp đồng BE là **6–100 ký tự**, trong khi UI/placeholder FE
-  ghi "Ít nhất 8 ký tự" ⇒ lệch ngưỡng min (FE 8 vs BE 6). Sửa FE `>= 8` là
-  **nghiêm hơn BE** (vẫn khớp vì BE không chặn), nhưng để nhất quán hợp đồng cần
-  chốt một hướng: giữ FE 8 (đóng bug ngay, không cần đổi BE) hoặc nâng BE lên
-  `min = 8`. Ghi chú này chỉ để đồng bộ ngưỡng, **không bắt buộc sửa BE** để
-  đóng bug.
+- **BUG-CUS-11 — Thiếu guard xác thực cho route chỉ dành cho CUSTOMER.**
+  - Fix: thêm `hooks/use-require-auth.ts` + `components/auth/require-auth.tsx`
+    (`RequireAuth`), bọc 3 route `/chuyen-cua-toi`, `/ho-so`,
+    `/dat-cho-thanh-cong`; guest bị `replace` sang
+    `/dang-nhap?next=<path+query hiện tại>`.
+  - Test: `hooks/__tests__/use-require-auth.test.tsx`,
+    `components/auth/__tests__/require-auth.test.tsx`.
 
----
+- **BUG-CUS-12 — `formatTripPrice` không chặn `null`/`undefined`/`NaN`.**
+  - Fix: kẹp `Number.isFinite(price) ? price : 0` —
+    `chuyen-cua-toi/_data/trips.ts`.
+  - Test: `chuyen-cua-toi/_data/__tests__/trips.test.ts`.
 
-## BUG-CUS-03 — Open-redirect qua backslash trong `?next=` (đăng nhập & đăng ký)
+- **BUG-CUS-13 — Nút submit auth bật lại trong khoảng chờ chuyển hướng ⇒
+  double-submit.**
+  - Fix: giữ `loading = true` tới khi điều hướng xong + guard re-entrancy ở đầu
+    `submit()` — `global-states/login-store.ts`, `global-states/register-store.ts`.
+  - Test: `global-states/__tests__/login-store.test.ts`,
+    `global-states/__tests__/register-store.test.ts`.
 
-- **Mức**: Cao (bảo mật — redirect ra ngoài tên miền).
-- **Vị trí**: `src/app/dang-nhap/_utils/next-path.ts:6` và
-  `src/app/dang-ky/_utils/next-path.ts:6`.
-- **Mô tả**: chỉ chặn `//` (`next.startsWith("//")`) mà không chặn `/\`. Với URL
-  đặc biệt, trình duyệt/`URL` coi `\` như `/` ⇒ `/\evil.com` được hiểu là
-  `//evil.com` (protocol-relative), trỏ ra `evil.com`.
-- **Input**: `?next=/%5Cevil.com` (giải mã `/\evil.com`).
-- **Thực tế**: `readNextPath()` trả `"/\evil.com"` → `router.push` có thể
-  điều hướng ra ngoài.
-- **Mong đợi**: trả `"/"` (chặn), giống `safeRedirectPath` của repo tài xế
-  (`nmcnpm-taixe/locdz/src/lib/auth/paths.ts` đã chặn `/\`).
-- **Test**: `src/app/dang-nhap/_utils/__tests__/next-path.test.ts` và
-  `src/app/dang-ky/_utils/__tests__/register-validators.test.ts` →
-  `it.fails("BUG-CUS-03 ...")`.
-- **Hướng sửa gợi ý**: thêm `!next.startsWith("/\\")` (và chặn `\` ở giữa) hoặc
-  tái dùng logic `safeRedirectPath`.
+### Nhóm BUG-CUS-14 … 20 (phát hiện bởi đợt rà soát subagent, đã fix)
 
----
+- **BUG-CUS-14 — Cache react-query không xoá khi đăng xuất ⇒ lộ PII hồ sơ.**
+  - Fix: `resetSessionStores()` gọi `getQueryClient().clear()` —
+    `global-states/reset-stores.ts`.
+  - Test: `global-states/__tests__/reset-stores.test.ts`.
 
-## BUG-CUS-04 — `formatTime`/`formatTimeRange` trả `"NaN:NaN"` với số không hợp lệ
+- **BUG-CUS-15 — `trips-store` không reset khi đăng xuất ⇒ loé danh sách chuyến
+  người trước.**
+  - Fix: thêm `reset()` cho `global-states/trips-store.ts` và gọi trong
+    `resetSessionStores()`.
+  - Test: `global-states/__tests__/trips-store.test.ts`,
+    `global-states/__tests__/reset-stores.test.ts`.
 
-- **Mức**: Thấp–Trung bình (hiển thị rác khi đầu vào là `NaN`).
-- **Vị trí**: `src/app/ket-qua-tim-chuyen/_utils/format.ts:5-10` (`formatTime`)
-  và `:23-28` (`formatTimeRange`).
-- **Mô tả**: `formatTime` dùng `Math.max(0, Math.min(totalMinutes, 1440)) % 1440`
-  nhưng `Math.min(NaN, 1440)` = `NaN` ⇒ mọi bước sau đều `NaN` ⇒
-  `"NaN:NaN"`. `formatTimeRange` gọi lại hàm này nên cũng lộ `"NaN:NaN"`.
-- **Input**: `formatTime(Number.NaN)`, `formatTimeRange(Number.NaN, 720)`.
-- **Thực tế**: `"NaN:NaN"`, `"NaN:NaN – 12:00"`.
-- **Mong đợi**: coi số không hợp lệ như `0` ⇒ `"00:00"`, `"00:00 – 12:00"`.
-- **Test**: `src/app/ket-qua-tim-chuyen/_utils/__tests__/format.edge.test.ts` →
-  `it.fails("BUG-CUS-04 ...")`.
-- **Hướng sửa gợi ý**: `const safe = Number.isFinite(totalMinutes) ? totalMinutes : 0;`
-  trước khi kẹp biên.
+- **BUG-CUS-16 — Bộ lọc tìm chuyến không reset khi tìm chuyến mới.**
+  - Fix: `booking-form-store.startSearch()` gọi
+    `useSearchFiltersStore.getState().resetFilters()` sau khi validate hợp lệ —
+    `global-states/booking-form-store.ts`.
+  - Test: `global-states/__tests__/booking-form-store.test.ts`.
 
----
+- **BUG-CUS-17 — 401 khi thiếu refresh token không dọn phiên ⇒ kẹt "đã đăng
+  nhập" với token chết.**
+  - Fix: nhánh 401 của AuthClient (không tự refresh được) xoá 2 token +
+    `clearSession()` — `api/interceptor.ts`.
+  - Test: `api/__tests__/interceptor.test.ts`.
 
-## BUG-CUS-05 — Formatter ngày chấp nhận ngày không tồn tại (tự cuộn)
+- **BUG-CUS-18 — `toSeatLayout` bỏ/nhầm ghế mã cột 0 (`A00`) vào ô lối đi.**
+  - Fix: `seatPosition` chỉ nhận cột ≥ 1, mã cột 0 bị bỏ qua —
+    `chi-tiet-chuyen/_utils/to-seat-layout.ts`.
+  - Test: `chi-tiet-chuyen/_utils/__tests__/to-seat-layout.test.ts`.
 
-- **Mức**: Trung bình (nhãn ngày sai lệch 2 ngày, cùng gốc với BUG-CUS-01).
-- **Vị trí**: `src/app/ket-qua-tim-chuyen/_utils/format.ts:12-21`
-  (`formatDateLabel`, dựng `new Date(`${isoDate}T00:00:00`)`).
-- **Mô tả**: chuỗi ngày không tồn tại (`2026-02-30`) được JS tự cuộn thành
-  `2026-03-02` thay vì bị coi là không hợp lệ, nên nhãn hiển thị `02/03` thay vì
-  rỗng/không hợp lệ.
-- **Input**: `formatDateLabel("2026-02-30")`.
-- **Thực tế**: `"T2, 02/03/2026"`.
-- **Mong đợi**: `""` (ngày không hợp lệ).
-- **Test**: `src/app/ket-qua-tim-chuyen/_utils/__tests__/format.edge.test.ts` →
-  `it.fails("BUG-CUS-05 ...")`.
-- **Hướng sửa gợi ý**: kiểm tra round-trip `getFullYear()/getMonth()/getDate()`
-  khớp chuỗi trước khi định dạng (dùng chung với fix BUG-CUS-01).
+- **BUG-CUS-19 — `goToPage` không kẹp biên (nhận 0/số âm); test cũ "khoá" hành vi
+  sai.**
+  - Fix: kẹp về số nguyên ≥ 1 — `global-states/search-filters-store.ts`; cập nhật
+    lại test để kỳ vọng đúng hành vi kẹp.
+  - Test: `global-states/__tests__/search-filters-store.edge.test.ts`.
 
----
+- **BUG-CUS-20 — Bất nhất "trim" giữa validate mật khẩu và giá trị gửi lên.**
+  - Fix: đo độ dài mật khẩu trên giá trị **thật** (không trim) để khớp với giá
+    trị submit — `dang-ky/_utils/register-validators.ts`.
+  - Test: `dang-ky/_utils/__tests__/register-validators.test.ts`.
 
-## BUG-CUS-06 — `formatPrice`/`formatVnd` trả `"NaNđ"`/`"∞đ"` (đã nâng từ "ghi nhận")
+## Ghi nhận thêm (rủi ro thấp — không coi là bug, không chặn release)
 
-- **Mức**: Thấp (chỉ lộ với dữ liệu số bất thường).
-- **Vị trí**: `src/app/ket-qua-tim-chuyen/_utils/format.ts:1-3` (`formatPrice`),
-  `src/app/chi-tiet-chuyen/_utils/format.ts:3-5` (`formatVnd`),
-  `src/app/dat-cho-thanh-cong/_utils/format.ts:3-5` (`formatVnd`).
-- **Mô tả**: `(NaN).toLocaleString("vi-VN")` = `"NaN"`, `(Infinity)` = `"∞"` ⇒
-  hiển thị `"NaNđ"`/`"∞đ"`. Trước đây mục này chỉ được ghi nhận rủi ro thấp; nay
-  khoá bằng test hồi quy.
-- **Input**: `formatPrice(Number.NaN)`, `formatPrice(Number.POSITIVE_INFINITY)`.
-- **Thực tế**: `"NaNđ"`, `"∞đ"`.
-- **Mong đợi**: giá trị an toàn (`"0đ"` hoặc `"—"`).
-- **Test**: `src/app/ket-qua-tim-chuyen/_utils/__tests__/format.edge.test.ts` →
-  `it.fails("BUG-CUS-06 ...")`.
-- **Hướng sửa gợi ý**: `const safe = Number.isFinite(value) ? value : 0;` trước
-  khi `toLocaleString`.
-
----
-
-## BUG-CUS-07 — Badge ghế hiển thị `"Còn NaN ghế"` khi số ghế không hợp lệ
-
-- **Mức**: Trung bình (badge sai/khó hiểu khi API trả số ghế không hợp lệ).
-- **Vị trí**: `src/app/ket-qua-tim-chuyen/_utils/to-ride.ts:75-93`
-  (`withSeatAvailability`) và `src/app/chi-tiet-chuyen/_utils/format.ts:54-66`
-  (`seatBadge`).
-- **Mô tả**: với `availableSeats = NaN`, `NaN <= 0` và `NaN <= 2` đều `false` nên
-  rơi vào nhánh `Còn ${availableSeats} ghế` ⇒ `"Còn NaN ghế"`.
-- **Input**: `withSeatAvailability(ride, Number.NaN)`, `seatBadge("OPEN", NaN)`.
-- **Thực tế**: badge `"Còn NaN ghế"`.
-- **Mong đợi**: coi như chưa có dữ liệu ⇒ rơi về badge theo trạng thái bán
-  (`"Đang mở bán"`).
-- **Test**: `src/app/ket-qua-tim-chuyen/_utils/__tests__/to-ride.edge.test.ts` và
-  `src/app/chi-tiet-chuyen/_utils/__tests__/format.test.ts` →
-  `it.fails("BUG-CUS-07 ...")`.
-- **Hướng sửa gợi ý**: `if (availableSeats === null || !Number.isFinite(availableSeats) || salesStatus !== "OPEN")`.
-
----
-
-## BUG-CUS-08 — `search-filters-store` lưu `NaN` cho khung giờ
-
-- **Mức**: Thấp (chỉ lộ khi truyền số không hợp lệ; UI hiện truyền số hợp lệ).
-- **Vị trí**: `src/global-states/search-filters-store.ts:29-43`
-  (`setTimeFrom`/`setTimeTo`).
-- **Mô tả**: `Math.max(0, Math.min(NaN, MAX_TIME))` = `NaN`; điều kiện
-  `hi - lo < MIN_GAP` là `false` với `NaN` nên `NaN` được lưu vào state, khiến
-  `filterRides` lọc sai (mọi so sánh với `NaN` là `false`).
-- **Input**: `setTimeFrom(Number.NaN)`, `setTimeTo(Number.NaN)`.
-- **Thực tế**: `timeFrom = NaN` / `timeTo = NaN`.
-- **Mong đợi**: `NaN` được kẹp về biên mặc định (`0` cho `timeFrom`,
-  `MAX_TIME` cho `timeTo`).
-- **Test**: `src/global-states/__tests__/search-filters-store.edge.test.ts` →
-  `it.fails("BUG-CUS-08 ...")`.
-- **Hướng sửa gợi ý**: `const safe = Number.isFinite(value) ? value : <biên>;`
-  trước khi kẹp.
-
----
-
-## Ghi nhận thêm (chưa coi là bug, rủi ro thấp)
-
-- `formatPrice`/`formatVnd` không chặn `NaN`/`Infinity` → có thể ra `"NaNđ"` —
-  nay đã nâng thành **BUG-CUS-06** (khoá bằng `it.fails`).
-- `search-filters-store.goToPage` không kẹp biên (nhận `0`/số âm) — UI hiện chỉ
-  truyền giá trị hợp lệ.
-- `toSeatLayout` khi API trả ghế trùng toạ độ thì bản ghi sau ghi đè bản ghi
-  trước (im lặng) — nên đảm bảo backend trả toạ độ duy nhất.
-- `validateRegisterField("phone", ...)` chỉ yêu cầu `>= 9` chữ số và cho phép ký
-  tự lạ (đã bỏ hết non-digit) — có thể lỏng hơn kỳ vọng 10 số di động VN.
-- Refresh 401 có guard `_retry` + gộp `refreshPromise` (đã test IT-04/05/06/07): OK.
+- `CancelModal` (`chuyen-cua-toi/_components/cancel-modal.tsx`): nút "Xác nhận hủy"
+  khi đang xử lý chỉ gắn `aria-busy` + class `.is-loading` (`pointer-events:none`)
+  chứ không `disabled`; store đã chặn double-submit (`cancelProcessing`) nên an
+  toàn. Nên thống nhất thêm `disabled`.
+- `toSeatLayout` khi API trả ghế trùng toạ độ thì bản ghi sau ghi đè bản ghi trước
+  (im lặng) — nên đảm bảo backend trả toạ độ duy nhất.
+- `validateRegisterField("phone", ...)` chỉ yêu cầu ≥ 9 chữ số và bỏ mọi ký tự
+  không phải số — có thể lỏng hơn kỳ vọng 10 số di động VN.
+- `api/client/base.ts` đọc `NEXT_PUBLIC_API_BASE_URL ?? API_BASE_URL` (API root,
+  không `/api/v1`) — lệch mô tả `AGENTS.md` §6.1 nhưng là chủ ý theo kế hoạch
+  deploy; chỉ là lệch tài liệu.
+- `session-sync.tsx`: `/me` lỗi **không phải** 401/INVALID_TOKEN (mạng/500) không
+  xoá token → user bị coi là guest nhưng còn token; guard sẽ đẩy sang login. Chấp
+  nhận được, nên thống nhất xử lý.
+- `booking-detail-store.submit()` trả `{ ok: true }` khi đang `submitting`
+  (double-click vẫn bị chặn đúng, chỉ nhập nhằng ngữ nghĩa).
+- `use-booking-panel.ts` dưới React StrictMode (dev) có thể mất prefill tên/SĐT do
+  cleanup `cancelFlow` chạy giữa 2 lần mount — **chỉ ảnh hưởng dev, không phải
+  production**.
+- `ket-qua-tim-chuyen/_components/search-summary.tsx` dùng `formatDateLabel` khi
+  `date` query sai có thể hiện nhãn ngày trống (rất thấp).

@@ -4,6 +4,7 @@ export type { AuthFieldProps } from "./auth-field";
 export { AuthPasswordField } from "./auth-password-field";
 export { AuthScreen } from "./auth-screen";
 export { GuestGuard } from "./guest-guard";
+export { RequireAuth } from "./require-auth";
 export { AuthStatus } from "./auth-status";
 export { AuthSubmitButton } from "./auth-submit-button";
 export { AuthSwitchLink } from "./auth-switch-link";

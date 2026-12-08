@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RequireAuth } from "@/components/auth";
 import { SiteShell } from "@/components/layout/site-shell";
 import { TripsPage } from "./_components/trips-page";
 
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
 export default function ChuyenCuaToiPage() {
   return (
     <SiteShell>
-      <TripsPage />
+      <RequireAuth>
+        <TripsPage />
+      </RequireAuth>
     </SiteShell>
   );
 }
