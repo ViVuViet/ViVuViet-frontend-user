@@ -164,4 +164,34 @@ describe("register-store", () => {
     expect(redirected).toBe(false);
     expect(useRegisterStore.getState().status).toBeNull();
   });
+
+  it("chặn double-submit trong lúc chờ chuyển hướng", async () => {
+    let registerCalls = 0;
+    server.use(
+      http.post(`${base}/auth/register`, () => {
+        registerCalls += 1;
+        return HttpResponse.json(envelope({ id: "u1" }));
+      }),
+    );
+
+    useRegisterStore.setState({ values: VALID });
+
+    expect(useRegisterStore.getState().submit(() => {})).toEqual({
+      ok: true,
+      field: null,
+    });
+
+    await vi.waitFor(() => {
+      expect(useRegisterStore.getState().status?.type).toBe("success");
+    });
+
+    expect(useRegisterStore.getState().loading).toBe(true);
+    expect(useRegisterStore.getState().submit(() => {})).toEqual({
+      ok: false,
+      field: null,
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 950));
+    expect(registerCalls).toBe(1);
+  });
 });

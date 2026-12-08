@@ -382,6 +382,10 @@ export const useBookingDetailStore = create<BookingDetailState>()(
           .then(() => invalidateSeats(tripId));
       }
       set({
+        /* Rời màn → xoá PII (họ tên/SĐT/địa chỉ) và ghế đã chọn */
+        selectedSeats: [],
+        values: { ...INITIAL_VALUES },
+        agree: false,
         submitting: false,
         totalLoading: false,
         invalid: {},

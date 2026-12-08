@@ -31,5 +31,6 @@ export type Trip = {
 };
 
 export function formatTripPrice(price: number): string {
-  return `${price.toLocaleString("vi-VN")}đ`;
+  const safe = Number.isFinite(price) ? price : 0;
+  return `${safe.toLocaleString("vi-VN")}đ`;
 }

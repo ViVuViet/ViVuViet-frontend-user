@@ -47,14 +47,28 @@ type ProfileState = {
   savedAt: number;
   invalidFields: ProfileInvalid;
   status: ProfileStatus | null;
+  /* Danh tính tài khoản mà dữ liệu hồ sơ hiện tại thuộc về */
+  ownerId: string | null;
   setField: (field: ProfileField, value: string) => void;
   markInvalid: (field: ProfileField, message: string | null) => void;
   setStatus: (status: ProfileStatus | null) => void;
   saveProfile: () => ProfileField | null;
   resetToSaved: () => void;
+  /* Xoá toàn bộ dữ liệu hồ sơ (dùng khi đăng xuất / đổi tài khoản) */
+  reset: () => void;
   hydrateFromSession: (user: SessionUser | null) => void;
   hydrateFromProfile: (profile: ProfileResponse | null) => void;
 };
+
+const RESET_STATE = {
+  values: PROFILE_DEFAULTS,
+  saved: PROFILE_DEFAULTS,
+  saving: false,
+  savedAt: 0,
+  invalidFields: {},
+  status: null,
+  ownerId: null,
+} as const;
 
 function errorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message;
@@ -68,6 +82,7 @@ export const useProfileStore = create<ProfileState>()((set, get) => ({
   savedAt: 0,
   invalidFields: {},
   status: null,
+  ownerId: null,
 
   setField: (field, value) =>
     set((state) => {
@@ -157,35 +172,55 @@ export const useProfileStore = create<ProfileState>()((set, get) => ({
       status: { type: "info", message: "Đã hoàn tác về thông tin đã lưu gần nhất." },
     })),
 
+  reset: () => set({ ...RESET_STATE }),
+
   /* Dự phòng: đồng bộ tên/email/SĐT từ phiên khi chưa có hồ sơ từ API */
   hydrateFromSession: (user) => {
     if (!user) return;
-    const { values, saved, saving, savedAt } = get();
-    if (saving || savedAt > 0) return;
+    const state = get();
+    if (state.saving) return;
 
+    /* Đổi tài khoản → xoá dữ liệu của tài khoản trước trước khi nạp */
+    const nextOwnerId = user.id ?? null;
+    if (nextOwnerId && state.ownerId && state.ownerId !== nextOwnerId) {
+      set({ ...RESET_STATE });
+    }
+    if (get().savedAt > 0) return;
+
+    const { values, saved } = get();
     const next: ProfileValues = {
       ...values,
       fullName: user.name || values.fullName,
       email: user.email || values.email,
       phone: user.phone || values.phone,
     };
-    set({ values: next, saved: { ...saved, ...next } });
+    set({
+      values: next,
+      saved: { ...saved, ...next },
+      ownerId: nextOwnerId ?? get().ownerId,
+    });
   },
 
   /* Đồng bộ hồ sơ từ API /me/profile một lần sau khi mount */
   hydrateFromProfile: (profile) => {
     if (!profile) return;
-    const { saving, savedAt } = get();
-    if (saving || savedAt > 0) return;
+    const state = get();
+    if (state.saving) return;
 
-    set((state) => {
+    /* Đổi tài khoản → xoá dữ liệu của tài khoản trước trước khi nạp */
+    if (state.ownerId && state.ownerId !== profile.id) {
+      set({ ...RESET_STATE });
+    }
+    if (get().savedAt > 0) return;
+
+    set((current) => {
       const latest: ProfileValues = {
-        ...state.values,
-        fullName: profile.fullName || state.values.fullName,
-        email: profile.email || state.values.email,
-        phone: profile.phone || state.values.phone,
+        ...current.values,
+        fullName: profile.fullName || current.values.fullName,
+        email: profile.email || current.values.email,
+        phone: profile.phone || current.values.phone,
       };
-      return { values: latest, saved: latest };
+      return { values: latest, saved: latest, ownerId: profile.id };
     });
   },
 }));

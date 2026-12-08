@@ -126,4 +126,25 @@ describe("trips-store — phân trang hoàn thành", () => {
     useTripsStore.getState().loadMoreCompleted();
     expect(useTripsStore.getState().loadingMore).toBe(false);
   });
+
+  it("BUG-CUS-15: reset xoá danh sách chuyến và đưa về trạng thái loading", () => {
+    useTripsStore.setState({
+      trips: [confirmedTrip("1")],
+      status: "ready",
+      search: "vinh",
+      routeFilter: "Vinh",
+      tab: "da-huy",
+      cancelTargetId: "1",
+    });
+
+    useTripsStore.getState().reset();
+
+    const state = useTripsStore.getState();
+    expect(state.trips).toEqual([]);
+    expect(state.status).toBe("loading");
+    expect(state.search).toBe("");
+    expect(state.routeFilter).toBe("all");
+    expect(state.tab).toBe("sap-toi");
+    expect(state.cancelTargetId).toBeNull();
+  });
 });

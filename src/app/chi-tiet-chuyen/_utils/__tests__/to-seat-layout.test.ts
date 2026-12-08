@@ -59,4 +59,21 @@ describe("toSeatLayout — dựng lưới ghế từ toạ độ API", () => {
     expect(layout.rows).toHaveLength(1);
     expect(layout.rows[0].cells[0]?.seatCode).toBe("A01-DUP");
   });
+
+  it("BUG-CUS-18: bỏ ghế mã cột 0 (A00) thay vì đặt nhầm vào ô lối đi", () => {
+    const zeroColumn = makeSeat({ seatCode: "A00", rowNo: 0, columnNo: 0 });
+    expect(toSeatLayout([zeroColumn])).toEqual({
+      columnCount: 0,
+      aisleColumns: [],
+      rows: [],
+    });
+
+    const mixed = toSeatLayout([
+      seat(1, 1, "A01"),
+      makeSeat({ id: "bad", seatCode: "A00", rowNo: 0, columnNo: 0 }),
+    ]);
+    expect(mixed.columnCount).toBe(1);
+    expect(mixed.aisleColumns).toEqual([false]);
+    expect(mixed.rows[0].cells[0]?.seatCode).toBe("A01");
+  });
 });

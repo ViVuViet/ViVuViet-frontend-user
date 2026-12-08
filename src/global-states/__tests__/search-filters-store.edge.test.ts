@@ -20,12 +20,21 @@ function reset() {
 describe("search-filters-store — biên bổ sung", () => {
   beforeEach(reset);
 
-  it("goToPage đặt trang trực tiếp (tài liệu hoá: không kẹp biên)", () => {
+  it("BUG-CUS-19: goToPage kẹp biên về số nguyên ≥ 1", () => {
     useSearchFiltersStore.getState().goToPage(0);
-    expect(useSearchFiltersStore.getState().page).toBe(0);
+    expect(useSearchFiltersStore.getState().page).toBe(1);
 
     useSearchFiltersStore.getState().goToPage(-3);
-    expect(useSearchFiltersStore.getState().page).toBe(-3);
+    expect(useSearchFiltersStore.getState().page).toBe(1);
+
+    useSearchFiltersStore.getState().goToPage(2.7);
+    expect(useSearchFiltersStore.getState().page).toBe(2);
+
+    useSearchFiltersStore.getState().goToPage(Number.NaN);
+    expect(useSearchFiltersStore.getState().page).toBe(1);
+
+    useSearchFiltersStore.getState().goToPage(4);
+    expect(useSearchFiltersStore.getState().page).toBe(4);
   });
 
   it("setTimeFrom giữ khoảng tối thiểu với timeTo hiện tại", () => {
@@ -34,7 +43,7 @@ describe("search-filters-store — biên bổ sung", () => {
     expect(useSearchFiltersStore.getState().timeFrom).toBe(100 - MIN_GAP);
   });
 
-  it.fails(
+  it(
     "BUG-CUS-08: setTimeFrom(NaN) phải kẹp về 0 thay vì lưu NaN",
     () => {
       useSearchFiltersStore.getState().setTimeFrom(Number.NaN);
@@ -42,7 +51,7 @@ describe("search-filters-store — biên bổ sung", () => {
     },
   );
 
-  it.fails(
+  it(
     "BUG-CUS-08: setTimeTo(NaN) phải kẹp về MAX_TIME thay vì lưu NaN",
     () => {
       useSearchFiltersStore.getState().setTimeTo(Number.NaN);

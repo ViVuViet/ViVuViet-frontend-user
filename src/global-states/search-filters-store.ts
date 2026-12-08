@@ -52,7 +52,11 @@ export const useSearchFiltersStore = create<SearchFiltersState>()((set) => ({
       page: 1,
     }),
 
-  goToPage: (page) => set({ page }),
+  goToPage: (page) =>
+    set({
+      /* Kẹp biên: trang luôn là số nguyên ≥ 1 */
+      page: Number.isFinite(page) ? Math.max(1, Math.floor(page)) : 1,
+    }),
 }));
 
 type FilterableRide = {

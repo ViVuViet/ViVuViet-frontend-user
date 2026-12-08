@@ -91,7 +91,11 @@ export const useLoginStore = create<LoginState>()((set, get) => ({
   },
 
   submit: (onRedirect) => {
-    const { values } = get();
+    const { values, loading } = get();
+
+    /* Chặn bấm đúp khi đang gọi API hoặc đang chờ chuyển hướng */
+    if (loading) return { ok: false, field: null };
+
     const invalid: Partial<Record<LoginField, boolean>> = {};
     let firstInvalid: LoginField | null = null;
 
@@ -145,8 +149,8 @@ export const useLoginStore = create<LoginState>()((set, get) => ({
         }
         useSessionStore.getState().setUser(user);
 
+        /* Giữ `loading` tới khi chuyển hướng xong để nút không bật lại */
         set({
-          loading: false,
           status: {
             type: "success",
             message: "Thành công! Đang chuyển hướng...",
