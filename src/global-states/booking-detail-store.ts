@@ -4,7 +4,11 @@ import { confirmBookingAPI } from "@/api/booking/api/confirm-booking";
 import { createBookingAPI } from "@/api/booking/api/create-booking";
 import { getQueryClient } from "@/api/query-client";
 import { ApiError } from "@/api/types";
-import { useSessionStore } from "./session-store";
+import {
+  readSavedContact,
+  useSessionStore,
+  type SavedContact,
+} from "./session-store";
 
 /* Giới hạn số ghế mỗi lần đặt của màn chi tiết chuyến */
 export const MAX_SEATS = 8;
@@ -50,6 +54,10 @@ type BookingDetailState = {
   /* Bỏ khỏi lựa chọn những ghế không còn trống trên sơ đồ mới tải về */
   pruneSeats: (availableSeatIds: string[]) => void;
   setField: (field: DetailField, value: string) => void;
+  /* Điền tên/SĐT từ phiên hoặc dữ liệu /me đã lưu; không ghi đè chữ đã nhập */
+  prefillContact: (contact: Partial<SavedContact>) => void;
+  /* Nạp liên hệ đã lưu trong localStorage (dùng khi mở màn đặt chỗ) */
+  hydrateSavedContact: () => void;
   setAgree: (value: boolean) => void;
   submit: () => DetailSubmitResult;
   confirmPending: (onDone: (bookingId: string) => void) => void;
@@ -207,6 +215,32 @@ export const useBookingDetailStore = create<BookingDetailState>()(
           : state.invalid,
         status: state.status?.type === "error" ? null : state.status,
       })),
+
+    prefillContact: (contact) => {
+      const { values, invalid } = get();
+      const name = values.name.trim()
+        ? values.name
+        : (contact.name ?? "").trim();
+      const phone = values.phone.trim()
+        ? values.phone
+        : (contact.phone ?? "").trim();
+
+      if (name === values.name && phone === values.phone) return;
+
+      const nextInvalid = { ...invalid };
+      if (!values.name.trim() && name) delete nextInvalid.name;
+      if (!values.phone.trim() && phone) delete nextInvalid.phone;
+
+      set({
+        values: { ...values, name, phone },
+        invalid: nextInvalid,
+      });
+    },
+
+    hydrateSavedContact: () => {
+      const contact = readSavedContact();
+      if (contact) get().prefillContact(contact);
+    },
 
     setAgree: (value) =>
       set((state) => ({

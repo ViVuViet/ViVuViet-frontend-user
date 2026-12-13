@@ -141,8 +141,9 @@ describe("interceptor + envelope + refresh 401", () => {
     expect(useSessionStore.getState().user).toBeNull();
   });
 
-  it("không refresh khi thiếu refresh token; lỗi envelope 401 vẫn là ApiError", async () => {
+  it("BUG-CUS-17: 401 khi thiếu refresh token → không refresh, dọn token + clearSession", async () => {
     setItem(STORAGE_KEYS.accessToken, "token-cu");
+    useSessionStore.setState({ user: { name: "A" }, ready: true });
 
     let refreshCalls = 0;
     server.use(
@@ -160,6 +161,8 @@ describe("interceptor + envelope + refresh 401", () => {
 
     await expect(authApi.get("/secure")).rejects.toBeInstanceOf(ApiError);
     expect(refreshCalls).toBe(0);
+    expect(localStorage.getItem(STORAGE_KEYS.accessToken)).toBeNull();
+    expect(useSessionStore.getState().user).toBeNull();
   });
 
   it("nhiều request 401 đồng thời chỉ gọi refresh 1 lần", async () => {

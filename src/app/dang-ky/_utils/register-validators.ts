@@ -28,7 +28,9 @@ export function validateRegisterField(
   if (field === "email") return EMAIL_PATTERN.test(trimmed);
   if (field === "phone")
     return trimmed.replace(/\D/g, "").length >= PHONE_MIN_DIGITS;
-  if (field === "password") return trimmed.length >= PASSWORD_MIN_LENGTH;
+  /* Mật khẩu dùng nguyên văn khi gửi lên server → đo độ dài trên giá trị thật,
+   * không trim, để tránh nhận mật khẩu mà độ dài thực nhỏ hơn ngưỡng. */
+  if (field === "password") return value.length >= PASSWORD_MIN_LENGTH;
   return true;
 }
 
