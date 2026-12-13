@@ -93,7 +93,6 @@ export function useTripsView() {
     status,
     filtering,
     counts,
-    matched,
     visible,
     statusText,
     setTab,

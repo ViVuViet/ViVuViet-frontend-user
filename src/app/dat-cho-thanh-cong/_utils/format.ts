@@ -1,7 +1,8 @@
 /* Định dạng hiển thị cho vé điện tử ở màn đặt chỗ thành công */
 
 export function formatVnd(value: number): string {
-  return `${value.toLocaleString("vi-VN")}đ`;
+  const safe = Number.isFinite(value) ? value : 0;
+  return `${safe.toLocaleString("vi-VN")}đ`;
 }
 
 /* Giờ:phút từ mốc thời gian ISO */

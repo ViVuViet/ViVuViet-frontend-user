@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { http } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { STORAGE_KEYS } from "@/config/constants/storage";
+import { setJSON } from "@/config/storage";
 import { jsonEnvelope } from "@/test/helpers/api";
 import { server } from "@/test/msw/server";
 import { useBookingDetailStore } from "@/global-states/booking-detail-store";
@@ -11,7 +13,7 @@ import {
   PROFILE_DEFAULTS,
   useProfileStore,
 } from "@/global-states/profile-store";
-import { useSessionStore } from "@/global-states/session-store";
+import { readSavedContact, useSessionStore } from "@/global-states/session-store";
 import { SiteHeader } from "../site-header";
 
 const LOGOUT_URL = "http://localhost:8080/auth/logout";
@@ -97,8 +99,12 @@ describe("SiteHeader — người đã đăng nhập", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("xác nhận đăng xuất xoá PII hồ sơ và đặt chỗ của phiên", async () => {
+  it("xác nhận đăng xuất xoá PII hồ sơ, liên hệ đã lưu và đặt chỗ của phiên", async () => {
     server.use(http.post(LOGOUT_URL, () => jsonEnvelope(null)));
+    setJSON(STORAGE_KEYS.savedContact, {
+      name: "Nguyễn Văn A",
+      phone: "0912345678",
+    });
     useProfileStore.setState({
       values: { fullName: "Nguyễn Văn A", email: "a@x.com", phone: "0912345678" },
       ownerId: "u1",
@@ -128,5 +134,6 @@ describe("SiteHeader — người đã đăng nhập", () => {
     expect(useBookingDetailStore.getState().values.name).toBe("");
     expect(useBookingDetailStore.getState().selectedSeats).toEqual([]);
     expect(useSessionStore.getState().user).toBeNull();
+    expect(readSavedContact()).toBeNull();
   });
 });

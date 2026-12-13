@@ -22,7 +22,6 @@ export function TripsPage() {
     status,
     filtering,
     counts,
-    matched,
     visible,
     statusText,
     setTab,
@@ -42,19 +41,6 @@ export function TripsPage() {
     if (status === "loading") return <TripsLoadingState />;
     if (status === "error") return <TripsErrorState onRetry={reload} />;
 
-    if (panelTab === "dang-di") {
-      return filtering && !matched[panelTab].length ? (
-        <FilterEmptyState onClear={resetFilters} />
-      ) : (
-        <TabEmptyState
-          actionLabel="Xem chuyến sắp tới"
-          desc="Khi xe chạy, bạn sẽ thấy chuyến đang di chuyển và giờ đến dự kiến tại đây."
-          title="Không có chuyến đang di chuyển"
-          onAction={() => setTab("sap-toi")}
-        />
-      );
-    }
-
     const list = visible[panelTab];
 
     if (filtering && !list.length) {
@@ -62,12 +48,33 @@ export function TripsPage() {
     }
 
     if (!list.length) {
-      return panelTab === "sap-toi" ? (
-        <TabEmptyState
-          desc="Bạn chưa có chuyến nào sắp tới. Tìm tuyến và đặt xe ghép để bắt đầu hành trình nhé."
-          title="Chưa có chuyến sắp tới"
-        />
-      ) : (
+      if (panelTab === "dang-di") {
+        return (
+          <TabEmptyState
+            actionLabel="Xem chuyến sắp tới"
+            desc="Khi xe chạy, bạn sẽ thấy chuyến đang di chuyển và giờ đến dự kiến tại đây."
+            title="Không có chuyến đang di chuyển"
+            onAction={() => setTab("sap-toi")}
+          />
+        );
+      }
+      if (panelTab === "sap-toi") {
+        return (
+          <TabEmptyState
+            desc="Bạn chưa có chuyến nào sắp tới. Tìm tuyến và đặt xe ghép để bắt đầu hành trình nhé."
+            title="Chưa có chuyến sắp tới"
+          />
+        );
+      }
+      if (panelTab === "hoan-thanh") {
+        return (
+          <TabEmptyState
+            desc="Các chuyến bạn đã đi xong sẽ hiển thị tại đây."
+            title="Chưa có chuyến nào đã hoàn thành"
+          />
+        );
+      }
+      return (
         <TabEmptyState
           desc="Các chuyến bạn hủy sẽ hiển thị tại đây cùng trạng thái hoàn tiền."
           title="Chưa có chuyến nào đã hủy"

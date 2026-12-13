@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { getQueryClient } from "@/api/query-client";
+import { STORAGE_KEYS } from "@/config/constants/storage";
+import { setJSON } from "@/config/storage";
 import { useBookingDetailStore } from "../booking-detail-store";
 import { PROFILE_DEFAULTS, useProfileStore } from "../profile-store";
 import { resetSessionStores } from "../reset-stores";
+import { readSavedContact } from "../session-store";
 import { useTripsStore } from "../trips-store";
 
 beforeEach(() => {
@@ -14,7 +17,11 @@ beforeEach(() => {
 });
 
 describe("resetSessionStores — dọn dữ liệu phiên khi đăng xuất/đổi tài khoản", () => {
-  it("xoá PII hồ sơ, danh sách chuyến, phiên đặt chỗ và cache react-query", () => {
+  it("xoá PII hồ sơ, liên hệ điền sẵn, danh sách chuyến, phiên đặt chỗ và cache react-query", () => {
+    setJSON(STORAGE_KEYS.savedContact, {
+      name: "Nguyễn Văn A",
+      phone: "0912345678",
+    });
     useProfileStore.setState({
       values: { fullName: "Nguyễn Văn A", email: "a@x.com", phone: "0912" },
       ownerId: "u1",
@@ -61,6 +68,7 @@ describe("resetSessionStores — dọn dữ liệu phiên khi đăng xuất/đ�
     expect(useTripsStore.getState().status).toBe("loading");
     expect(useBookingDetailStore.getState().values.name).toBe("");
     expect(useBookingDetailStore.getState().selectedSeats).toEqual([]);
+    expect(readSavedContact()).toBeNull();
     expect(client.getQueryData(["profile"])).toBeUndefined();
   });
 });

@@ -80,6 +80,14 @@ function attachResponseInterceptor(
         }
       }
 
+      /* 401 khi không tự làm mới được (thiếu refresh token, hoặc đã retry mà vẫn
+       * 401) → dọn phiên chết để guard đẩy về đăng nhập thay vì kẹt UI. */
+      if (refreshToken && status === 401) {
+        removeItem(STORAGE_KEYS.accessToken);
+        removeItem(STORAGE_KEYS.refreshToken);
+        useSessionStore.getState().clearSession();
+      }
+
       const body = error.response?.data as ApiEnvelope<unknown> | undefined;
       if (body && typeof body === "object" && "code" in body) {
         return Promise.reject(

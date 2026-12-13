@@ -20,6 +20,10 @@ export function useBookingPanel() {
   const totalLoading = useBookingDetailStore((state) => state.totalLoading);
   const selectedSeats = useBookingDetailStore((state) => state.selectedSeats);
   const setField = useBookingDetailStore((state) => state.setField);
+  const prefillContact = useBookingDetailStore((state) => state.prefillContact);
+  const hydrateSavedContact = useBookingDetailStore(
+    (state) => state.hydrateSavedContact,
+  );
   const setAgree = useBookingDetailStore((state) => state.setAgree);
   const submit = useBookingDetailStore((state) => state.submit);
   const cancelFlow = useBookingDetailStore((state) => state.cancelFlow);
@@ -33,18 +37,33 @@ export function useBookingPanel() {
   const user = useSessionStore((state) => state.user);
 
   const statusRef = useRef<HTMLDivElement>(null);
-  const prefilled = useRef(false);
+  const wasLoggedIn = useRef(false);
 
   useEffect(() => cancelFlow, [cancelFlow]);
 
-  /* Điền sẵn tên/SĐT từ phiên đăng nhập khi mở màn (chỉ một lần) */
+  /* Điền sẵn liên hệ /me đã lưu trước cả khi phiên đồng bộ xong; chạy lại sau
+   * cleanup của StrictMode vẫn nạp được thay vì mất dữ liệu như cờ "một lần" */
   useEffect(() => {
-    if (prefilled.current || !user) return;
-    prefilled.current = true;
-    const current = useBookingDetailStore.getState().values;
-    if (!current.name.trim() && user.name) setField("name", user.name);
-    if (!current.phone.trim() && user.phone) setField("phone", user.phone);
-  }, [user, setField]);
+    hydrateSavedContact();
+  }, [hydrateSavedContact]);
+
+  /* Bổ sung tên/SĐT khi /me trả về, không ghi đè chữ người dùng đã nhập */
+  useEffect(() => {
+    if (!user) return;
+    prefillContact({ name: user.name, phone: user.phone });
+  }, [user, prefillContact]);
+
+  /* Đang mở màn mà phiên hết hạn/đăng xuất → xoá PII khỏi form đặt chỗ */
+  useEffect(() => {
+    if (user) {
+      wasLoggedIn.current = true;
+      return;
+    }
+    if (wasLoggedIn.current) {
+      wasLoggedIn.current = false;
+      cancelFlow();
+    }
+  }, [user, cancelFlow]);
 
   const seatLine = selectedSeats.length
     ? `${selectedSeats.length} · ${selectedSeats.map((seat) => seat.seatCode).join(", ")}`

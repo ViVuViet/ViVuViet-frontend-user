@@ -6,8 +6,6 @@ import { useCancelModal } from "../_hooks/use-cancel-modal";
 const CARD_REF =
   "scroll-area relative flex max-h-[calc(100vh-40px)] w-[min(100%,460px)] flex-col overflow-auto rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-[30px] text-center shadow-[var(--shadow-lg)] animate-[panelIn_var(--dur)_var(--ease)] max-[400px]:p-[24px_18px]";
 
-const FEE_ROW = "flex items-center justify-between gap-3.5 py-[5px] text-sm text-[var(--slate-600)]";
-
 export function CancelModal() {
   const {
     open,
@@ -61,26 +59,6 @@ export function CancelModal() {
           Vé <strong className="font-bold text-[var(--ink)]">{target.code}</strong>{" "}
           · tuyến {target.route}. Ghế đã chọn sẽ được giải phóng cho hành
           khách khác.
-        </p>
-
-        <div className="mt-[18px] rounded-[var(--radius-md)] border border-[var(--border-soft)] bg-[var(--bg)] p-[14px_16px] text-left">
-          <div className={FEE_ROW}>
-            <span>Hủy trước 2 giờ khởi hành</span>
-            <strong className="whitespace-nowrap font-heading font-extrabold text-[var(--ink)]">
-              Miễn phí
-            </strong>
-          </div>
-          <div className={FEE_ROW}>
-            <span>Trong 2 giờ trước giờ chạy</span>
-            <strong className="whitespace-nowrap font-heading font-extrabold text-[var(--red-600)]">
-              Phí 20% giá vé
-            </strong>
-          </div>
-        </div>
-
-        <p className="mt-3.5 text-[13.5px] leading-[1.55] text-[var(--slate-500)]">
-          Bạn chưa thanh toán cho chuyến này — không phát sinh hoàn tiền. Vé
-          đã hủy sẽ hiển thị trong tab Đã hủy của Chuyến của tôi.
         </p>
 
         {actionError ? (

@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { afterAll, afterEach, beforeAll, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
 
 import { server } from "./msw/server";
@@ -20,20 +20,26 @@ afterEach(() => {
 
 afterAll(() => server.close());
 
-/* jsdom chưa có matchMedia — cần cho các hook responsive/theme. */
-Object.defineProperty(window, "matchMedia", {
-  writable: true,
-  value: vi.fn().mockImplementation((query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  })),
-});
+/* jsdom chưa có matchMedia — cần cho các hook responsive/theme.
+ * Cài lại trước mỗi test: `restoreMocks` sẽ reset implementation của vi.fn. */
+function installMatchMedia() {
+  Object.defineProperty(window, "matchMedia", {
+    writable: true,
+    value: (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }),
+  });
+}
+
+installMatchMedia();
+beforeEach(installMatchMedia);
 
 class ObserverMock {
   observe = vi.fn();

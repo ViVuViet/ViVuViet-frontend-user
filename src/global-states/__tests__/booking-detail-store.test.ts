@@ -11,6 +11,8 @@ vi.mock("@/api/booking/api/confirm-booking", () => ({
 }));
 vi.mock("@/api/booking/api/cancel-booking", () => ({ cancelBookingAPI }));
 
+import { STORAGE_KEYS } from "@/config/constants/storage";
+import { setJSON } from "@/config/storage";
 import {
   MAX_SEATS,
   useBookingDetailStore,
@@ -159,6 +161,54 @@ describe("booking-detail-store — đặt chỗ màn chi tiết chuyến", () =>
       dropoff: "",
     });
     expect(state.agree).toBe(false);
+  });
+
+  it("hydrateSavedContact điền tên/SĐT đã lưu từ /me khi form còn trống", () => {
+    setJSON(STORAGE_KEYS.savedContact, {
+      name: "Trần Thị B",
+      phone: "0987654321",
+    });
+
+    useBookingDetailStore.getState().hydrateSavedContact();
+
+    expect(useBookingDetailStore.getState().values).toMatchObject({
+      name: "Trần Thị B",
+      phone: "0987654321",
+    });
+  });
+
+  it("hydrateSavedContact không ghi đè tên/SĐT người dùng đã nhập", () => {
+    setJSON(STORAGE_KEYS.savedContact, {
+      name: "Từ /me",
+      phone: "0912345678",
+    });
+    useBookingDetailStore.setState({
+      values: {
+        name: "Người Dùng Tự Nhập",
+        phone: "",
+        pickup: "",
+        dropoff: "",
+      },
+    });
+
+    useBookingDetailStore.getState().hydrateSavedContact();
+
+    expect(useBookingDetailStore.getState().values).toMatchObject({
+      name: "Người Dùng Tự Nhập",
+      phone: "0912345678",
+    });
+  });
+
+  it("prefillContact xoá cờ lỗi của ô vừa được điền sẵn", () => {
+    useBookingDetailStore.setState({
+      invalid: { name: true, phone: true },
+    });
+
+    useBookingDetailStore
+      .getState()
+      .prefillContact({ name: "Nguyễn Văn A", phone: "0912345678" });
+
+    expect(useBookingDetailStore.getState().invalid).toEqual({});
   });
 
   it("submit hợp lệ khi đã đăng nhập sẽ gọi API giữ ghế và mở modal xác nhận", async () => {

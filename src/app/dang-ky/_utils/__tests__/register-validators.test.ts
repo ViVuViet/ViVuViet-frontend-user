@@ -40,6 +40,16 @@ describe("register-validators", () => {
     },
   );
 
+  it(
+    "BUG-CUS-20: đo độ dài mật khẩu trên giá trị thật gửi lên (không trim)",
+    () => {
+      expect(validateRegisterField("password", "abc12345")).toBe(true);
+      expect(validateRegisterField("password", " 1234567")).toBe(true);
+      expect(validateRegisterField("password", " abc123")).toBe(false);
+      expect(validateRegisterField("password", "        ")).toBe(false);
+    },
+  );
+
   it("phát hiện xác nhận mật khẩu không khớp; bỏ qua khi chưa nhập lại", () => {
     expect(isConfirmMismatch("abc12345", "abc12345")).toBe(false);
     expect(isConfirmMismatch("abc12345", "abc12346")).toBe(true);
