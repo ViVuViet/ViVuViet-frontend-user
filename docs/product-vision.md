@@ -234,26 +234,3 @@ Việc ưu tiên các chức năng cốt lõi xuất phát từ mục tiêu đ�
 Đối với những chức năng nằm ngoài phạm vi hiện tại, nhóm không xem chúng là những ý tưởng không cần thiết, mà xác định đây là các hướng phát triển có thể mang lại giá trị lớn hơn khi sản phẩm đã đạt được nền tảng ổn định. Những tính năng như gợi ý chuyến bằng AI, định vị thời gian thực hay tích hợp thanh toán trực tuyến đầy đủ đều cần được xem xét dựa trên nhu cầu thực tế, mức độ phức tạp và nguồn lực triển khai. Việc chưa đưa chúng vào phạm vi hiện tại giúp nhóm tránh phân tán nguồn lực và duy trì sự tập trung vào những chức năng có ảnh hưởng trực tiếp nhất đến trải nghiệm người dùng.
 
 Đặc biệt, việc xác định rõ những gì chưa triển khai cũng quan trọng không kém việc xác định những gì sẽ được xây dựng. Một phạm vi sản phẩm được giới hạn hợp lý giúp nhóm quản lý kỳ vọng, kiểm soát khối lượng công việc và đánh giá kết quả phát triển dựa trên những mục tiêu cụ thể. Đây là cơ sở để Vi Vu Việt vừa đảm bảo tính khả thi trong giai đoạn hiện tại, vừa duy trì được định hướng mở rộng trong tương lai.
-
----
-
-## 12. Chỉ số đo lường thành công (Success Metrics)
-
-Tầm nhìn sản phẩm chỉ thực sự có ý nghĩa khi nhóm có thể đánh giá được mức độ hiện thực hóa những giá trị đã đặt ra. Một hệ thống có thể hoàn thành nhiều chức năng về mặt kỹ thuật, nhưng điều đó chưa đồng nghĩa với việc sản phẩm đã giải quyết tốt vấn đề của người dùng. Vì vậy, Vi Vu Việt xác định cần theo dõi những chỉ số gắn trực tiếp với trải nghiệm hành khách, hiệu quả hoạt động của tài xế, năng lực quản lý của nhà vận hành và chất lượng vận hành tổng thể của hệ thống.
-
-| Nhóm đánh giá | Chỉ số đo lường gợi ý | Ý nghĩa đánh giá |
-|---|---|---|
-| **Hành khách** | Tỷ lệ tìm được chuyến trên tổng số lượt tìm kiếm; số bước trung bình để hoàn tất đặt chỗ. | Phản ánh mức độ đáp ứng nhu cầu tìm kiếm và mức độ thuận tiện của quy trình đặt xe. |
-| **Tài xế** | Tỷ lệ ghế được lấp đầy trên mỗi chuyến; số chuyến tài xế tiếp nhận thông qua nền tảng. | Đánh giá mức độ sẵn sàng nhận chuyến và hiệu quả khai thác phương tiện. |
-| **Vận hành** | Số lượng thao tác thủ công được cắt giảm; thời gian cần thiết để tổng hợp báo cáo doanh thu. | Phản ánh mức độ cải thiện hiệu quả quản lý và khả năng tập trung hóa nghiệp vụ. |
-| **Hệ thống** | Độ ổn định của ba cổng giao diện; mức độ nhất quán dữ liệu giữa các vai trò. | Đánh giá chất lượng hoạt động kỹ thuật và độ tin cậy của hệ thống dùng chung. |
-
-Đối với nhóm chỉ số hành khách, tỷ lệ tìm được chuyến trên tổng số lượt tìm kiếm cho biết nền tảng có đang đáp ứng được nhu cầu di chuyển mà người dùng đưa ra hay không. Trong khi đó, số bước trung bình để hoàn tất đặt chỗ phản ánh mức độ đơn giản của quy trình sử dụng. Nếu người dùng có thể tìm thấy lựa chọn phù hợp và hoàn thành thao tác với ít bước không cần thiết hơn, điều đó cho thấy trải nghiệm đặt xe đang đi đúng với định hướng thuận tiện và chủ động mà sản phẩm đặt ra.
-
-Ở nhóm chỉ số dành cho tài xế, tỷ lệ ghế được lấp đầy trên mỗi chuyến là một trong những thước đo quan trọng để đánh giá hiệu quả khai thác phương tiện. Chỉ số này phản ánh mức độ tận dụng số lượng ghế hiện có, từ đó phần nào cho thấy khả năng kết nối cung và cầu của nền tảng. Bên cạnh đó, số chuyến tài xế tiếp nhận thông qua Vi Vu Việt giúp nhóm đánh giá mức độ sử dụng sản phẩm từ phía đội ngũ tài xế.
-
-Đối với hoạt động vận hành, nhóm quan tâm đến khả năng giảm bớt công việc quản lý thủ công và rút ngắn thời gian tổng hợp thông tin. Khi các dữ liệu về chuyến đi, phương tiện, tài xế và đơn đặt chỗ được quản lý tập trung, nhà vận hành sẽ không còn phải dành quá nhiều thời gian đối chiếu các nguồn dữ liệu riêng lẻ. Do đó, việc theo dõi số lượng thao tác thủ công được cắt giảm và thời gian tổng hợp báo cáo doanh thu sẽ giúp đánh giá mức độ cải thiện trong hiệu quả quản trị.
-
-Cuối cùng, nhóm chỉ số hệ thống tập trung vào độ ổn định của ba cổng giao diện và mức độ nhất quán dữ liệu giữa các vai trò. Đây là những yếu tố có ảnh hưởng xuyên suốt đến trải nghiệm của tất cả người dùng. Một hành khách có thể đặt chỗ thành công, một tài xế có thể xem đúng danh sách hành khách và một nhà vận hành có thể theo dõi chính xác thông tin chuyến xe chỉ khi hệ thống đảm bảo dữ liệu được xử lý và cung cấp một cách đáng tin cậy. Vì vậy, chất lượng kỹ thuật không chỉ là yêu cầu nội bộ của nhóm phát triển mà còn là điều kiện nền tảng để sản phẩm thực hiện được lời hứa giá trị đối với người dùng.
-
-Thông qua các nhóm chỉ số trên, Vi Vu Việt có thể đánh giá sản phẩm từ nhiều góc độ thay vì chỉ dựa vào số lượng chức năng đã hoàn thành. Các chỉ số giúp nhóm nhận diện những phần đang hoạt động hiệu quả, những điểm còn hạn chế và những khu vực cần ưu tiên cải thiện. Quan trọng hơn, chúng tạo ra sự liên kết giữa tầm nhìn ban đầu và kết quả phát triển thực tế, giúp mọi nỗ lực xây dựng sản phẩm đều hướng đến một mục tiêu chung: **kết nối hành khách, tài xế và nhà vận hành trên một nền tảng vận chuyển liên tỉnh thuận tiện, minh bạch và hiệu quả.**

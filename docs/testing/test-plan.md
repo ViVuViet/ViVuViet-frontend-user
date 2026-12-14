@@ -1,17 +1,25 @@
 # Test plan — Vi Vu Việt (ViVuViet-frontend-user) — Cổng hành khách
 
-> Theo `TESTS-AGENTS.MD`. Trạng thái: đã triển khai và chạy **Vitest** (unit +
+> Theo `TESTS-AGENTS.MD`. Đã triển khai và chạy **Vitest** (unit/functional +
 > integration + UI component). E2E Playwright: xem §12 (chưa chạy trong môi
 > trường này).
 
 ## 1. Mục tiêu & phạm vi
 
-- **In-scope**: logic thuần (validators, format, map dữ liệu), Zustand store,
-  lớp API (envelope/refresh 401), component UI auth/modal.
+- **In-scope**: logic thuần (validators, format, map dữ liệu, pure hooks), Zustand store,
+  lớp API (envelope/refresh 401), component UI auth/modal/booking, luồng tích hợp MSW.
 - **Out-of-scope**: `design/` (tài liệu tĩnh), trang Next render thật (E2E),
   backend `../ViVuViet-backend`.
-- Kết quả: **17 file test / 110 case pass** (`npm run test`). Trong đó 3 case
-  `it.fails` là bug đã xác nhận (xem `BUGS.md`).
+- Kết quả thực thi hiện tại (`npm run test`): **77 file test / 409 case pass 100%** (0 fail, 0 `it.fails`).
+
+### 1.1. Phân loại ca kiểm thử theo 3 tầng (Functional / UI / Integration)
+
+| Tầng kiểm thử | Số file | Số case | Tiêu chí phân loại |
+|---|---:|---:|---|
+| **Functional** | 38 | 220 | Logic thuần: validators, mappers (`to-ride`, `to-seat-layout`, `to-trip`), formatters, storage, Zustand stores thuần, `api/types`, pure hooks không dùng MSW |
+| **UI** | 22 | 99 | Component React thuần (`render` với RTL, không MSW): trạng thái UI, tương tác người dùng, a11y/role/keyboard (`AuthField`, `ConfirmModal`, `DatePicker`, `BookingForm`, `BookingPanel`, `TripCard`, …) |
+| **Integration** | 17 | 90 | Kiểm thử tích hợp với MSW/HTTP: Axios `interceptor` (401 refresh & retry), `auth-endpoints`, `bookings-endpoints`, `login-store`/`register-store` + API, `SessionSync`, luồng component kết nối API (`SeatMap`, `CancelModal`, `TripsPage`, `LoginForm`, `RegisterForm`, `ProfileForm`, `SearchResults`, `SiteHeader`, …) |
+| **Tổng cộng** | **77** | **409** | Pass 100% (Vitest + jsdom + RTL + MSW) |
 
 ## 2. Tham chiếu
 
