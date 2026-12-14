@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vi Vu Việt — Cổng Hành khách (`ViVuViet-frontend-user`)
 
-## Getting Started
+Ứng dụng web dành cho hành khách trong hệ sinh thái đặt vé xe khách trực tuyến **Vi Vu Việt**, cho phép tìm kiếm chuyến xe liên tỉnh, xem sơ đồ ghế theo thời gian thực, giữ chỗ, xác nhận đặt vé, quản lý lịch sử chuyến đi (`Chuyến của tôi`) và cập nhật hồ sơ cá nhân.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 1. Ngăn xếp công nghệ
+
+- **Framework:** Next.js 16 (App Router, cấu hình `output: "export"` xuất tĩnh) & React 19
+- **Styling:** Tailwind CSS v4
+- **Quản lý trạng thái & Server State:** Zustand + TanStack React Query
+- **HTTP Client:** Axios (`src/api/client/base.ts`)
+- **Kiểm thử & Chất lượng mã nguồn:** Vitest, Testing Library, MSW v2, TypeScript, ESLint
+
+---
+
+## 2. Đường dẫn Production trực tuyến
+
+| Thành phần | Nền tảng triển khai | Đường dẫn trực tuyến |
+|---|---|---|
+| **Backend API** | Render Free Tier | https://vivuviet-backend-abq6.onrender.com/ |
+| **Backend Swagger UI** | Render Free Tier | https://vivuviet-backend-abq6.onrender.com/swagger-ui/index.html |
+| **Cổng Hành khách** (`ViVuViet-frontend-user`) | Cloudflare Pages | https://vivuviet-frontend-user.pages.dev/ |
+| **Cổng Quản trị** (`ViVuViet-frontend-admin`) | Cloudflare Pages | https://vivuviet-frontend-admin.pages.dev/ |
+| **Cổng Tài xế** (`ViVuViet-frontend-driver`) | Cloudflare Pages | https://vivuviet-frontend-driver.pages.dev/ |
+
+> [!IMPORTANT]
+> **Lưu ý dành cho giảng viên & người dùng thử nghiệm (Render Free Tier):**
+> Hệ thống Backend được triển khai trên **Render Free Tier** (server không bật 24/7 và sẽ tự chuyển sang trạng thái ngủ khi không có request).
+> Trước khi trải nghiệm, vui lòng **mở trước trang Swagger UI** tại https://vivuviet-backend-abq6.onrender.com/swagger-ui/index.html và **đợi server khởi động xong (khoảng 30–60 giây cho đến khi giao diện Swagger UI tải hoàn tất)** rồi mới truy cập vào 3 cổng Frontend trên Cloudflare Pages (`user`, `admin`, `driver`) để sử dụng ổn định.
+
+---
+
+## 3. Tài khoản mẫu để kiểm thử
+
+Mật khẩu chung cho toàn bộ tài khoản mẫu: `Password123!`
+
+| Vai trò | Email đăng nhập | Cổng sử dụng |
+|---|---|---|
+| Hành khách 1 | `customer1@vivuviet.vn` | Cổng Hành khách (`vivuviet-frontend-user.pages.dev`) |
+| Hành khách 2 | `customer2@vivuviet.vn` | Cổng Hành khách (`vivuviet-frontend-user.pages.dev`) |
+| Quản trị viên | `admin@vivuviet.vn` | Cổng Quản trị (`vivuviet-frontend-admin.pages.dev`) |
+| Tài xế | `driver1@vivuviet.vn` | Cổng Tài xế (`vivuviet-frontend-driver.pages.dev`) |
+
+---
+
+## 4. Triển khai trên Cloudflare Pages
+
+Dự án được cấu hình Next.js static export (`output: "export"`, `images: { unoptimized: true }` trong `next.config.ts`).
+
+- **Build command:** `npm run build`
+- **Build output directory:** `out`
+- **Biến môi trường bắt buộc trên Cloudflare Pages:**
+
+```env
+NEXT_PUBLIC_API_BASE_URL=https://vivuviet-backend-abq6.onrender.com
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 5. Cài đặt, Chạy local & Kiểm thử
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+# 1. Cài đặt dependencies
+npm install
 
-## Learn More
+# 2. Chạy môi trường phát triển local (http://localhost:3000)
+#    Mặc định trỏ Backend tại http://localhost:8080 hoặc theo NEXT_PUBLIC_API_BASE_URL
+npm run dev
 
-To learn more about Next.js, take a look at the following resources:
+# 3. Chạy toàn bộ bộ kiểm thử đơn vị & tích hợp (Vitest + MSW)
+npm run test
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# 4. Kiểm tra ESLint
+npm run lint
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# 5. Kiểm tra kiểu tĩnh TypeScript
+npm run typecheck
 
-## Deploy on Vercel
+# 6. Build static export ra thư mục out/
+npm run build
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 6. Tài liệu dự án liên quan
+
+- [Tầm nhìn sản phẩm (`docs/product-vision.md`)](./docs/product-vision.md)
+- [Đặc tả kiến trúc (`docs/ARCHITECTURE.md`)](./docs/ARCHITECTURE.md)
+- [Ma trận truy vết yêu cầu (`docs/REQUIREMENTS_TRACEABILITY.md`)](./docs/REQUIREMENTS_TRACEABILITY.md)
+- [Kế hoạch kiểm thử (`docs/testing/test-plan.md`)](./docs/testing/test-plan.md)
+- [Tổng hợp lỗi & hồi quy (`BUGS.md`)](./BUGS.md)

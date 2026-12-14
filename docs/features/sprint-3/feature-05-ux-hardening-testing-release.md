@@ -34,7 +34,7 @@
 | `NEXT_PUBLIC_API_BASE_URL` | Base URL của Backend REST API | `src/api/client/base.ts` đọc biến này (mặc định trỏ `http://localhost:8080` khi dev local) |
 | `npm run test` | Chạy toàn bộ Vitest suite (`TZ=Asia/Ho_Chi_Minh`) | Không cần BE thật nhờ MSW intercept HTTP |
 | `npm run typecheck` / `npm run lint` | Kiểm tra TypeScript và ESLint Next.js 16 | Chạy trước khi merge PR vào `main` |
-| `npm run build` | Build production bundle Next.js 16 (`next build`) | Phục vụ triển khai Vercel / Node server |
+| `npm run build` | Build production bundle Next.js 16 (`next build`) | Phục vụ triển khai Cloudflare Pages (static export) |
 
 ---
 
