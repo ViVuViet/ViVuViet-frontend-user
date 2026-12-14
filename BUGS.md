@@ -1,4 +1,4 @@
-# Bug report — Vi Vu Việt (nmcnpm) — Cổng hành khách (client)
+# Bug report — Vi Vu Việt (ViVuViet-frontend-user) — Cổng hành khách (client)
 
 Cập nhật sau đợt **fix toàn bộ bug + rà soát lại bằng subagent + bổ sung test hồi
 quy**. Baseline hiện tại: `npm run test` → **76 file / 394 case pass**
