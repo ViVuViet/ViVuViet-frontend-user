@@ -123,7 +123,7 @@ Mỗi hạng mục công việc trong Sprint Backlog được gắn với các m
 
 | WBS | Vị trí mã nguồn |
 |---|---|
-| 1.1.1 | Cấu trúc bốn kho tách biệt `nmcnpm/`, `nmcnpm-admin/`, `nmcnpm-taixe/`, `ViVuViet-backend/`; `next.config.ts`, `.env.example`, `compose.yaml`, `Dockerfile` (backend) |
+| 1.1.1 | Cấu trúc bốn kho tách biệt `ViVuViet-frontend-user/`, `ViVuViet-frontend-admin/`, `ViVuViet-frontend-driver/`, `ViVuViet-backend/`; `next.config.ts`, `.env.example`, `compose.yaml`, `Dockerfile` (backend) |
 | 1.1.2 | `docs/product-vision.md`, `docs/product-backlog.md` |
 | 1.2.1 | `ViVuViet-backend/DATABASE_DESIGN.md`; các entity trong `Entity/Auth/*`, `Entity/Trip/*`, `Entity/Common/*` |
 | 1.3.1 | `Controller/Auth/AuthController.java` (`/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`), `Controller/Auth/ProfileController.java` (`/me/profile`), `Controller/Trip/MeController.java` (`/me`, `/me/companies`); `Security/SecurityConfig.java`, `Security/CompanyAuthorization.java`, JWT + `ROLE_*` |

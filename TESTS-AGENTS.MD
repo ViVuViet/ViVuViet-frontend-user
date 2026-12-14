@@ -1,4 +1,4 @@
-# TESTS-AGENTS.MD — Vi Vu Việt (nmcnpm) — Cổng hành khách
+# TESTS-AGENTS.MD — Vi Vu Việt (ViVuViet-frontend-user) — Cổng hành khách
 
 > Tài liệu quy tắc **kiểm thử** cho repo này. Đọc kèm `AGENTS.md` (quy tắc code).
 > Mọi quy tắc trong `AGENTS.md` vẫn áp dụng; file này chỉ bổ sung phần test.

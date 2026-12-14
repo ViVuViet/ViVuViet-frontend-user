@@ -1,4 +1,4 @@
-# Test plan — Vi Vu Việt (nmcnpm) — Cổng hành khách
+# Test plan — Vi Vu Việt (ViVuViet-frontend-user) — Cổng hành khách
 
 > Theo `TESTS-AGENTS.MD`. Trạng thái: đã triển khai và chạy **Vitest** (unit +
 > integration + UI component). E2E Playwright: xem §12 (chưa chạy trong môi

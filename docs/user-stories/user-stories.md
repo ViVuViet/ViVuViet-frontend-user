@@ -3,7 +3,7 @@
 
 > **Mục đích tài liệu**
 >
-> Tài liệu này tập hợp toàn bộ **User Story** (câu chuyện người dùng) của hệ thống Vi Vu Việt, kèm tiêu chí nghiệm thu, mức ưu tiên và quan hệ phụ thuộc. Nội dung được xây dựng trên cơ sở `docs/product-vision.md` (tầm nhìn sản phẩm), `docs/product-backlog.md` (71 PBI / 5 Epic) và đối chiếu với mã nguồn thực tế của bốn thành phần: cổng hành khách (`nmcnpm/`), cổng quản trị (`nmcnpm-admin/`), cổng tài xế (`nmcnpm-taixe/`) và backend (`ViVuViet-backend/`).
+> Tài liệu này tập hợp toàn bộ **User Story** (câu chuyện người dùng) của hệ thống Vi Vu Việt, kèm tiêu chí nghiệm thu, mức ưu tiên và quan hệ phụ thuộc. Nội dung được xây dựng trên cơ sở `docs/product-vision.md` (tầm nhìn sản phẩm), `docs/product-backlog.md` (71 PBI / 5 Epic) và đối chiếu với mã nguồn thực tế của bốn thành phần: cổng hành khách (`ViVuViet-frontend-user/`), cổng quản trị (`ViVuViet-frontend-admin/`), cổng tài xế (`ViVuViet-frontend-driver/`) và backend (`ViVuViet-backend/`).
 
 ---
 
@@ -25,9 +25,9 @@ Tài liệu User Stories có các mục đích sau:
 
 | Thành phần | Đối tượng phục vụ | Vai trò chính |
 |---|---|---|
-| **Cổng hành khách** (`nmcnpm/`) | Hành khách | Tìm chuyến theo khu vực/ngày, xem chi tiết & sơ đồ ghế, đặt chỗ, theo dõi "Chuyến của tôi", hồ sơ. |
-| **Cổng tài xế** (`nmcnpm-taixe/`) | Tài xế | Xem lịch chạy được phân công, nhận/từ chối chuyến, cập nhật trạng thái chuyến và hành khách, thu tiền mặt, báo sự cố, xem xe & hồ sơ. |
-| **Cổng quản trị** (`nmcnpm-admin/`) | Nhà vận hành / Quản lý hãng xe | Quản lý chuyến, tuyến, xe, tài xế, đơn đặt, khách hàng; theo dõi tổng quan và doanh thu/đối soát. |
+| **Cổng hành khách** (`ViVuViet-frontend-user/`) | Hành khách | Tìm chuyến theo khu vực/ngày, xem chi tiết & sơ đồ ghế, đặt chỗ, theo dõi "Chuyến của tôi", hồ sơ. |
+| **Cổng tài xế** (`ViVuViet-frontend-driver/`) | Tài xế | Xem lịch chạy được phân công, nhận/từ chối chuyến, cập nhật trạng thái chuyến và hành khách, thu tiền mặt, báo sự cố, xem xe & hồ sơ. |
+| **Cổng quản trị** (`ViVuViet-frontend-admin/`) | Nhà vận hành / Quản lý hãng xe | Quản lý chuyến, tuyến, xe, tài xế, đơn đặt, khách hàng; theo dõi tổng quan và doanh thu/đối soát. |
 | **Backend trung tâm** (`ViVuViet-backend/`) | Toàn hệ thống | Xử lý nghiệp vụ, cung cấp REST API, xác thực & phân quyền, quản lý dữ liệu dùng chung. |
 
 Ba cổng giao diện được xây dựng trên cùng một nền tảng công nghệ (Next.js 16 + React + Tailwind CSS v4) và dùng chung một backend, hướng tới trải nghiệm nhất quán và dữ liệu đồng bộ giữa các vai trò.
