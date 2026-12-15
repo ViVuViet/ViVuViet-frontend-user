@@ -99,7 +99,7 @@ Epic này tập hợp các yêu cầu dùng chung cho ba cổng giao diện và 
 | PBI-1.6 | Phân quyền theo vai trò và theo hãng xe | Là hệ thống, tôi cần giới hạn chức năng theo vai trò `CUSTOMER`, `DRIVER`, `COMPANY_ADMIN` và theo hãng để dữ liệu đúng người dùng. | Must | 8 | Hoàn thành | `CompanyMember`, `CompanyMemberRole`, JWT; `GET /me/companies`; `session-gate.tsx`, `access-denied.tsx` (quản trị), `khong-co-quyen/page.tsx` (tài xế) |
 | PBI-1.7 | Danh mục khu vực / địa điểm | Là hành khách và nhà vận hành, tôi muốn có danh sách khu vực để chọn điểm đi, điểm đến. | Must | 3 | Hoàn thành | `GET /api/v1/areas`; `get-areas.ts`, `use-areas.ts` |
 | PBI-1.8 | Bảo vệ đường dẫn và màn “Không có quyền” | Là hệ thống, tôi cần chặn truy cập trái vai trò và hiển thị màn thông báo phù hợp. | Should | 3 | Hoàn thành | `session-gate.tsx`, `access-denied.tsx`, `use-admin-access.ts` (quản trị); `khong-co-quyen/page.tsx`, `lib/auth/permissions.ts` (tài xế) |
-| PBI-1.9 | Hạ tầng FE dùng chung giữa ba cổng | Là nhóm phát triển, tôi muốn một nền tảng dùng chung (axios client, interceptor, react-query, Zustand, design tokens) để ba cổng nhất quán và bảo trì dễ hơn. | Must | 8 | Hoàn thành | `src/api/*` (client, interceptor, method); `query-provider.tsx` (khách) / `query-client.ts` (tài xế) / `query-client-registry.ts` (quản trị); design tokens qua `src/styles/*` (khách) và `globals.css` (tài xế, quản trị); `AGENTS.md` |
+| PBI-1.9 | Hạ tầng FE dùng chung giữa ba cổng | Là nhóm phát triển, tôi muốn một nền tảng dùng chung (axios client, interceptor, react-query, Zustand, design tokens) để ba cổng nhất quán và bảo trì dễ hơn. | Must | 8 | Hoàn thành | `src/api/*` (client, interceptor, method); `query-provider.tsx` (khách) / `query-client.ts` (tài xế) / `query-client-registry.ts` (quản trị); design tokens qua `src/styles/*` (khách) và `globals.css` (tài xế, quản trị); `docs/ARCHITECTURE.md` |
 
 ### EP-2 — Cổng hành khách
 
@@ -194,10 +194,10 @@ Các hạng mục bao gồm cấu trúc phản hồi API, vòng đời trạng t
 | PBI-5.6 | Dữ liệu demo (seed) | Hệ thống tự tạo hãng demo, tài khoản mẫu, tuyến Hà Nội – Đà Nẵng, chuyến, ghế và đặt chỗ khi khởi động. | Could | 5 | Hoàn thành | `APP_SEED_DEMO_DATA`; seeder trong backend |
 | PBI-5.7 | Tài liệu API (OpenAPI/Swagger) | Nhóm phát triển và kiểm thử có thể thử API qua Swagger UI. | Should | 3 | Hoàn thành | `swagger-ui.html`; annotation trên controller |
 | PBI-5.8 | Đóng gói bằng Docker Compose | Chạy backend + PostgreSQL bằng `docker compose up` để môi trường phát triển đồng nhất. | Must | 5 | Hoàn thành | `compose.yaml`, `Dockerfile`, `scripts/` |
-| PBI-5.9 | Design system & responsive dùng chung | Ba cổng dùng chung ngôn ngữ thiết kế (design tokens, bố cục, thành phần giao diện) để nhất quán, hỗ trợ responsive; mỗi cổng triển khai lặp lại token/component. | Should | 8 | Hoàn thành | `src/styles/*`, `globals.css`, quy tắc trong `AGENTS.md` |
+| PBI-5.9 | Design system & responsive dùng chung | Ba cổng dùng chung ngôn ngữ thiết kế (design tokens, bố cục, thành phần giao diện) để nhất quán, hỗ trợ responsive; mỗi cổng triển khai lặp lại token/component. | Should | 8 | Hoàn thành | `src/styles/*`, `globals.css`, quy ước kỹ thuật trong `docs/ARCHITECTURE.md` |
 | PBI-5.10 | Truy cập storage SSR-safe & quản lý state | Đọc/ghi `localStorage` an toàn SSR; state dùng chung qua Zustand, không dùng Context. | Must | 5 | Hoàn thành | `src/config/storage/*`, `src/global-states/*` |
 | PBI-5.11 | Lọc và phân trang phía server | Danh sách lớn (đặt vé, chuyến) được lọc/phân trang ở backend thay vì tải hết. | Should | 5 | Hoàn thành | `GET /me/bookings` (page/size/status/routeId/q); danh sách đơn/chuyến của hãng có lọc + phân trang — FE khách chưa dùng endpoint phân trang |
-| PBI-5.12 | Kiểm tra chất lượng mã nguồn | Trước khi kết thúc mỗi hạng mục, chạy `npm run lint` và `npx tsc --noEmit` để đảm bảo mã sạch, đúng kiểu. | Must | 3 | Đang thực hiện | Được ghi trong `AGENTS.md` mục 2 |
+| PBI-5.12 | Kiểm tra chất lượng mã nguồn | Trước khi kết thúc mỗi hạng mục, chạy `npm run lint` và `npx tsc --noEmit` để đảm bảo mã sạch, đúng kiểu. | Must | 3 | Đang thực hiện | Quy ước kỹ thuật và kiểm thử của nhóm (`docs/ARCHITECTURE.md`) |
 
 ---
 
@@ -332,4 +332,4 @@ Bên cạnh những hạng mục đã được triển khai, tài liệu cũng g
 
 Nhìn tổng thể, Product Backlog cung cấp cho nhóm một danh sách công việc có cấu trúc, thể hiện rõ những gì đã được triển khai, những gì còn cần hoàn thiện và những gì chưa nằm trong phạm vi hiện tại. Đây là cơ sở để Product Owner quản lý yêu cầu, nhóm phát triển lập kế hoạch Sprint và các bên liên quan theo dõi tiến độ xây dựng sản phẩm Vi Vu Việt.
 
-> **Tài liệu liên quan:** `docs/product-vision.md` (tầm nhìn sản phẩm) và `AGENTS.md` (quy ước tổ chức mã nguồn).
+> **Tài liệu liên quan:** `docs/product-vision.md` (tầm nhìn sản phẩm) và `docs/ARCHITECTURE.md` (kiến trúc và quy ước tổ chức mã nguồn).

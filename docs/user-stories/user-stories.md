@@ -491,7 +491,7 @@ Trạng thái của từng User Story (đối chiếu Product Backlog) dùng cá
 #### US-63 — Design system & responsive dùng chung
 **Actor:** Nhóm phát triển · **Ưu tiên:** Should · **Điểm:** 8 · **Epic:** EP-5 · **PBI:** PBI-5.9 · **Cổng:** Hạ tầng + cả ba cổng
 **Câu chuyện:** Là **nhóm phát triển**, tôi muốn ba cổng dùng chung ngôn ngữ thiết kế (design tokens, bố cục, thành phần giao diện) và hỗ trợ responsive, để trải nghiệm nhất quán và dễ bảo trì.
-**Ghi chú triển khai:** `src/styles/*`, `globals.css`; quy tắc trong `AGENTS.md`
+**Ghi chú triển khai:** `src/styles/*`, `globals.css`; quy ước kỹ thuật của nhóm (`docs/ARCHITECTURE.md`)
 
 #### US-64 — Truy cập storage SSR-safe & quản lý state
 **Actor:** Nhóm phát triển · **Ưu tiên:** Must · **Điểm:** 5 · **Epic:** EP-5 · **PBI:** PBI-5.10 · **Cổng:** Hạ tầng
@@ -506,7 +506,7 @@ Trạng thái của từng User Story (đối chiếu Product Backlog) dùng cá
 #### US-66 — Kiểm tra chất lượng mã nguồn
 **Actor:** Nhóm phát triển · **Ưu tiên:** Must · **Điểm:** 3 · **Epic:** EP-5 · **PBI:** PBI-5.12 · **Cổng:** Hạ tầng
 **Câu chuyện:** Là **nhóm phát triển**, tôi muốn chạy `npm run lint` và `npx tsc --noEmit` sạch trước khi kết thúc mỗi hạng mục, để mã nguồn đúng chuẩn và đúng kiểu.
-**Ghi chú triển khai:** Ghi trong `AGENTS.md` mục 2
+**Ghi chú triển khai:** Quy ước kỹ thuật và kiểm thử của nhóm (`docs/ARCHITECTURE.md`)
 
 ---
 
@@ -849,7 +849,7 @@ Trạng thái của từng User Story (đối chiếu Product Backlog) dùng cá
 
 #### US-63 — Design system & responsive dùng chung
 - **AC-63.1:** Ba cổng dùng chung design tokens (màu, typography, spacing).
-- **AC-63.2:** CSS dùng chung nằm ở `src/styles`; style riêng của component viết inline (theo `AGENTS.md`).
+- **AC-63.2:** CSS dùng chung nằm ở `src/styles`; style riêng của component viết inline (theo quy ước kỹ thuật của nhóm).
 - **AC-63.3:** Giao diện hiển thị đúng trên desktop và mobile.
 
 #### US-64 — Truy cập storage SSR-safe & quản lý state
@@ -992,5 +992,5 @@ Các hạng mục dưới đây thuộc Product Backlog tương lai (đối chi�
 
 ---
 
-> **Tài liệu liên quan:** `docs/product-vision.md` (tầm nhìn sản phẩm), `docs/product-backlog.md` (71 PBI / 5 Epic), `docs/sprint-backlog.md` (phân bổ Sprint), `AGENTS.md` (quy ước tổ chức mã nguồn), `ViVuViet-backend/DATABASE_DESIGN.md` (thiết kế CSDL).
+> **Tài liệu liên quan:** `docs/product-vision.md` (tầm nhìn sản phẩm), `docs/product-backlog.md` (71 PBI / 5 Epic), `docs/sprint-backlog.md` (phân bổ Sprint), `docs/ARCHITECTURE.md` (kiến trúc và quy ước tổ chức mã nguồn), `ViVuViet-backend/DATABASE_DESIGN.md` (thiết kế CSDL).
 

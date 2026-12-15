@@ -1,7 +1,7 @@
 # Bug report — Vi Vu Việt (ViVuViet-frontend-user) — Cổng hành khách (client)
 
-Cập nhật sau đợt **fix toàn bộ bug + rà soát lại bằng subagent + bổ sung test hồi
-quy**. Baseline hiện tại: `npm run test` → **76 file / 394 case pass**
+Cập nhật sau đợt **fix toàn bộ bug + rà soát chéo toàn bộ mã nguồn (code audit) + bổ sung test hồi
+quy**. Baseline hiện tại: `npm run test` → **77 file / 409 case pass**
 (trước đợt này: 72 file / 371 case), `npx tsc --noEmit` sạch, `npm run lint` chỉ
 còn 1 warning `<img>` có sẵn (`src/components/ui/brand.tsx`).
 
@@ -10,7 +10,7 @@ còn 1 warning `<img>` có sẵn (`src/components/ui/brand.tsx`).
 **TẤT CẢ bug BUG-CUS-01 … BUG-CUS-20 đã được FIX** và đã có **test hồi quy** (case
 tên có tiền tố `BUG-CUS-xx`) để không lặp lại. Không còn bug chức năng nào đang
 mở. Chi tiết nhóm cũ (01–08) giữ nguyên; nhóm mới (09–13 fix đợt đầu, 14–20 fix
-sau khi subagent rà soát) ghi kèm bằng chứng.
+sau đợt rà soát chéo toàn bộ mã nguồn (code audit)) ghi kèm bằng chứng.
 
 ### Nhóm BUG-CUS-01 … 08 (đã fix từ trước)
 
@@ -20,8 +20,12 @@ sau khi subagent rà soát) ghi kèm bằng chứng.
   (`PASSWORD_MIN_LENGTH`) — `dang-ky/_utils/register-validators.ts`.
 - BUG-CUS-03 — `readNextPath` chặn `\` và ký tự điều khiển —
   `dang-nhap/_utils/next-path.ts`.
-- BUG-CUS-04/05/06 — `formatTime`/`formatTimeRange`/`formatDateLabel`/`formatPrice`
-  kẹp `NaN`/`Infinity` — các `_utils/format.ts`.
+- BUG-CUS-04 — `formatTime`/`formatTimeRange` kẹp `NaN` để tránh `'NaN:NaN'` —
+  `ket-qua-tim-chuyen/_utils/format.ts`.
+- BUG-CUS-05 — `formatDateLabel` từ chối ngày không tồn tại (vd. `2026-02-30`) —
+  `ket-qua-tim-chuyen/_utils/format.ts`.
+- BUG-CUS-06 — `formatPrice`/`formatVnd` kẹp `NaN`/`Infinity` — các
+  `_utils/format.ts`.
 - BUG-CUS-07 — `withSeatAvailability`/`seatBadge` bỏ qua số ghế không hữu hạn —
   `ket-qua-tim-chuyen/_utils/to-ride.ts`, `chi-tiet-chuyen/_utils/format.ts`.
 - BUG-CUS-08 — `search-filters-store` kẹp `NaN` cho `setTimeFrom/setTimeTo` —
@@ -63,7 +67,7 @@ sau khi subagent rà soát) ghi kèm bằng chứng.
   - Test: `global-states/__tests__/login-store.test.ts`,
     `global-states/__tests__/register-store.test.ts`.
 
-### Nhóm BUG-CUS-14 … 20 (phát hiện bởi đợt rà soát subagent, đã fix)
+### Nhóm BUG-CUS-14 … 20 (sau đợt rà soát chéo toàn bộ mã nguồn (code audit), đã fix)
 
 - **BUG-CUS-14 — Cache react-query không xoá khi đăng xuất ⇒ lộ PII hồ sơ.**
   - Fix: `resetSessionStores()` gọi `getQueryClient().clear()` —
@@ -116,8 +120,8 @@ sau khi subagent rà soát) ghi kèm bằng chứng.
 - `validateRegisterField("phone", ...)` chỉ yêu cầu ≥ 9 chữ số và bỏ mọi ký tự
   không phải số — có thể lỏng hơn kỳ vọng 10 số di động VN.
 - `api/client/base.ts` đọc `NEXT_PUBLIC_API_BASE_URL ?? API_BASE_URL` (API root,
-  không `/api/v1`) — lệch mô tả `AGENTS.md` §6.1 nhưng là chủ ý theo kế hoạch
-  deploy; chỉ là lệch tài liệu.
+  không `/api/v1`) — khác quy ước cũ có tiền tố `/api/v1` nhưng là chủ ý theo kế hoạch
+  deploy.
 - `session-sync.tsx`: `/me` lỗi **không phải** 401/INVALID_TOKEN (mạng/500) không
   xoá token → user bị coi là guest nhưng còn token; guard sẽ đẩy sang login. Chấp
   nhận được, nên thống nhất xử lý.

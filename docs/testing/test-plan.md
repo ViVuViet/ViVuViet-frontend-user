@@ -1,6 +1,6 @@
 # Test plan — Vi Vu Việt (ViVuViet-frontend-user) — Cổng hành khách
 
-> Theo `TESTS-AGENTS.MD`. Đã triển khai và chạy **Vitest** (unit/functional +
+> Theo quy ước kỹ thuật và kiểm thử của nhóm (`docs/ARCHITECTURE.md`). Đã triển khai và chạy **Vitest** (unit/functional +
 > integration + UI component). E2E Playwright: xem §12 (chưa chạy trong môi
 > trường này).
 
@@ -23,8 +23,8 @@
 
 ## 2. Tham chiếu
 
-- `AGENTS.md` §1–§7 (cấu trúc, store, API, route).
-- `TESTS-AGENTS.MD` §0 (bug-first), §4 (tầng test), §5 (template), §6 (bản đồ bug).
+- `docs/ARCHITECTURE.md` (cấu trúc phân tầng, store, API, route).
+- Quy ước kỹ thuật và kiểm thử của nhóm (chiến lược bug-first, phân tầng Functional/UI/Integration, bản đồ hồi quy tại `BUGS.md`).
 - Kiểu dữ liệu: `src/api/{trip,booking,area,auth}/**`.
 - Route: `(home)`, `ket-qua-tim-chuyen`, `chi-tiet-chuyen`, `chuyen-cua-toi`,
   `dat-cho-thanh-cong`, `dang-nhap`, `dang-ky`, `ho-so`.
@@ -77,11 +77,11 @@
 | TC-01 | `validateBooking({origin:'  ',...})` | khoảng trắng | `{field:'origin',message:'Vui lòng nhập điểm đi.'}` | `(home)/_utils/__tests__/validators.test.ts` |
 | TC-02 | điểm đi = điểm đến khác hoa thường | `" Hà Nội "`/`"hà nội"` | lỗi `destination` | validators.test.ts |
 | TC-03 | ngày hôm qua | `2026-01-14` | lỗi `date` | validators.test.ts |
-| TC-04 | ngày không tồn tại `2026-02-30` | — | **hiện trả về hợp lệ → BUG-CUS-01** | validators.test.ts (`it.fails`) |
+| TC-04 | ngày không tồn tại `2026-02-30` | — | Đã fix (`BUG-CUS-01`): trả về lỗi ngày không hợp lệ | validators.test.ts |
 | TC-05 | `validateRegisterField('email',...)` | `a@b`, `a b@c.com` | `false` | register-validators.test.ts |
-| TC-06 | mật khẩu `1234567` | 7 ký tự | **hiện `true` → BUG-CUS-02** | register-validators.test.ts (`it.fails`) |
+| TC-06 | mật khẩu `1234567` | 7 ký tự | Đã fix (`BUG-CUS-02`): trả về `false` (< 8 ký tự) | register-validators.test.ts |
 | TC-07 | `readNextPath` với `?next=//evil.com` | — | `/` | next-path.test.ts |
-| TC-08 | `readNextPath` với `?next=/\evil.com` | — | **hiện trả `/\evil.com` → BUG-CUS-03** | next-path tests (`it.fails`) |
+| TC-08 | `readNextPath` với `?next=/\evil.com` | — | Đã fix (`BUG-CUS-03`): fallback về `/` | next-path.test.ts |
 | TC-09 | `findArea` trùng tên nhiều cấp | fixture `AREAS` | ưu tiên `city` | search-params.test.ts |
 | TC-10 | `formatTimeRange(0,1440)` | — | `"Cả ngày"` | ket-qua/format.test.ts |
 | TC-11 | `toSeatLayout` ghế thiếu toạ độ | `seatCode:'C02'` | suy ra hàng 3 cột 2 | to-seat-layout.test.ts |
@@ -126,13 +126,11 @@
 ## 11. Entry/exit criteria
 
 - **Entry**: đã cài devDeps test, `npm run lint` + `npx tsc --noEmit` xanh.
-- **Exit**: 110/110 case pass; mọi case đỏ đã phân xử (3 bug đã ghi `BUGS.md`,
-  biểu diễn bằng `it.fails`); không `.skip`/nới assertion.
+- **Exit**: 409/409 case pass (77 file); toàn bộ `BUG-CUS-01..20` đã được xử lý và khóa hồi quy trong `BUGS.md`; không `.skip`, không `it.fails`, không nới assertion.
 
 ## 12. Lệch đã biết / rủi ro còn lại
 
-- **BUG-CUS-01/02/03**: xem `BUGS.md` (chưa sửa code).
+- **BUG-CUS-01..20**: đã sửa và khóa bằng test hồi quy toàn bộ (xem `BUGS.md`).
 - E2E Playwright chưa chạy (chưa cài browser trong môi trường này); các UI case
   cấp trang được liệt kê ở §8 và nên bổ sung `tests/e2e/*.spec.ts` khi có backend+seed.
-- Hạn chế nhỏ chưa coi là bug: `formatPrice(NaN)` → `"NaNđ"`;
-  `goToPage` không kẹp biên; `toSeatLayout` ghế trùng toạ độ lấy bản ghi sau.
+- Các hạn chế trước đây (`formatPrice(NaN)`, `goToPage`, `toSeatLayout`) đã được khắc phục ở `BUG-CUS-04..06`, `BUG-CUS-18`, `BUG-CUS-19`; các ghi nhận rủi ro thấp còn lại xem `BUGS.md`.
