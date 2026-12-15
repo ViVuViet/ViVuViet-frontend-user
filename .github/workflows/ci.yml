@@ -10,7 +10,6 @@ on:
 
 env:
   TZ: Asia/Ho_Chi_Minh
-  NEXT_PUBLIC_API_BASE_URL: https://vivuviet-backend-abq6.onrender.com
 
 jobs:
   verify:
@@ -38,4 +37,6 @@ jobs:
         run: npx vitest run
 
       - name: Build production static export
+        env:
+          NEXT_PUBLIC_API_BASE_URL: https://vivuviet-backend-abq6.onrender.com
         run: npm run build
