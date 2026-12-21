@@ -110,8 +110,8 @@ Hai dòng WBS chia lại (tổng SP từng WBS không đổi; không đổi ngư
 
 | WBS | Tổng SP | Phân bổ theo thành viên | Ghi chú |
 |---|---:|---|---|
-| 1.1.2 — Phân tích xác định yêu cầu của cả hệ thống | 3 | Hoàng 0,75 · Dương 0,50 · Anh 0,50 · Bình 0,25 · Minh 0,25 · Huy 0,25 · Lộc 0,25 · Duy 0,25 | PM chủ trì; Dương/Anh phụ trách nhóm yêu cầu auth/booking |
-| 2.2.4 — Test luồng phân công và cập nhật trạng thái | 2 | Huy 0,75 · Lộc 0,75 · Dương 0,50 | Huy/Lộc chủ trì test backend, Dương tập trung code dispatch |
+| 1.1.2 — Phân tích xác định yêu cầu của cả hệ thống | 3 | Đỗ Lê Hoàng (0,75), Phạm Quốc Anh (0,5), Vũ Hoàng Dương (0,5), Lại Quốc Minh (0,25), Mạnh Hà Huy (0,25), Lê Quang Lộc (0,25), Hà Đức Duy (0,25), Nguyễn Thái Bình (0,25) | PM chủ trì; Dương/Anh phụ trách nhóm yêu cầu auth/booking |
+| 2.2.4 — Test luồng phân công và cập nhật trạng thái | 2 | Mạnh Hà Huy (0,75), Lê Quang Lộc (0,75), Vũ Hoàng Dương (0,5) | Huy/Lộc chủ trì test backend, Dương tập trung code dispatch |
 
 ---
 
@@ -334,3 +334,44 @@ Sprint Backlog của Vi Vu Việt gồm **3 Sprint với tổng 118 Story Point*
 Nội dung WBS, tên công việc, người phụ trách, Story Point, thời gian và trạng thái của từng Sprint được lấy đúng theo file Agile Project Plan. Danh sách nợ kỹ thuật (mục 8) là cơ sở để tiếp tục hoàn thiện ở các Sprint sau.
 
 > **Tài liệu liên quan:** `docs/product-vision.md`, `docs/product-backlog.md`, `docs/ARCHITECTURE.md`, `ViVuViet-backend/DATABASE_DESIGN.md`.
+
+---
+
+## Phụ lục 11 — Cân bằng đóng góp v4 (21/12/2026)
+
+> Số liệu net line đo trên `main` tại R3 (sau R2). Không đổi SP, WBS hay % đóng góp chính thức: mọi thành viên vẫn đúng **14,75 SP = 12,50%** (xem §2.5).
+
+### 11.1. Cân bằng net theo 8 thành viên
+
+| Thành viên | Baseline (net) | After R1 | Work R2 (thực tế) | Final tạm sau R2 | Ghi chú |
+|---|---:|---:|---:|---:|---|
+| Đỗ Lê Hoàng | 11.689 | 12.507 | +1.882 | 14.389 | Vượt ngân sách 993; chờ R5 |
+| Lại Quốc Minh | 13.035 | 13.193 | +554 | 13.747 | Vượt ngân sách 307 |
+| Mạnh Hà Huy | 4.493 | 12.802 | +2.115 | 14.917 | Vượt ngân sách 698 |
+| Lê Quang Lộc | 3.842 | 12.647 | +1.227 | 13.874 | Vượt ngân sách 853 |
+| Vũ Hoàng Dương | 6.103 | 13.070 | +828 | 13.898 | Vượt ngân sách 430 |
+| Phạm Quốc Anh | 4.799 | 12.450 | +3.291 | 15.741 | Vượt ngân sách 1.050 |
+| Hà Đức Duy | 30.399 | 13.465 | 0 | 13.465 | Chỉ nhường; không viết thêm |
+| Nguyễn Thái Bình | 29.324 | 13.550 | 0 | 13.550 | Chỉ nhường; không viết thêm |
+
+Số đo bằng `measure-v4.py --current` (không tính package-lock); work thực tế lớn hơn ngân sách dự kiến 4.331 dòng (Hoàng 993, Minh 307, Huy 698, Lộc 853, Dương 430, Anh 1.050). Bước tinh chỉnh cuối R5 sẽ chốt lại cột Final — xem báo cáo cuối `temp/v4-final-report.md`.
+
+### 11.2. Chuyển giao (R1)
+
+- **Hà Đức Duy** nhường **16.934 dòng / 131 file / 11 batch gỡ**.
+- **Nguyễn Thái Bình** nhường **15.774 dòng / 160 file / 12 batch gỡ**.
+- Tổng **32.708 dòng / 291 file** chuyển giao, merge `--no-ff` bởi Hoàng.
+- **24 batch thêm lại nguyên văn** từ SHA baseline cho 6 người nhận (Hoàng, Minh, Huy, Lộc, Dương, Anh).
+- Sau R1: `git diff BASE_V4 main` rỗng; tag `BASE_V4`, `R1_END`.
+- Chi tiết: `.agents/plans/v4-final/phu-luc-A-file-ban-giao.md`, `.agents/plans/v4-final/04-can-bang-net.md`.
+
+**Cam kết bàn giao:** toàn bộ file bàn giao giữ nguyên văn, không đổi nội dung; không có commit mới của Duy/Bình ngoài các batch gỡ.
+
+### 11.3. Kết quả v4
+
+- **Backend:** 50 suite / 347 test pass; PostgreSQL Testcontainers 16 PASS, 0 skip.
+- **Frontend:** FE-User 82 file / 448 test; FE-Admin 101 file / 590 test; FE-Driver 61 file / 432 test.
+- **Mutation:** 20/20 KILLED.
+- **E2E Playwright full-stack:** 4/5 PASS + 1 skip có annotation (PARTIAL).
+- **Review:** 45/45 ca PASS (TC-VAL-05 đổi kỳ vọng theo D6); 11/11 BUG FIXED; 5/5 AC có test thật.
+- **2 chỉ đạo chủ dự án 21/12:** seed data bật mặc định mọi môi trường (FIX-SEED `64ba81e`); bỏ HolidaySurcharge — pricing chỉ còn base fare (`ff6a835`).
