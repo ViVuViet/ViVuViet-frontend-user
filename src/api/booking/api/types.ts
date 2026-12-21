@@ -63,7 +63,8 @@ export type TicketResponse = {
   paymentCollected: boolean | null;
   collectedAmount: number | null;
   collectedAt: string | null;
-  collectedBy: string | null;
+  /* Lưu ý: `collectedBy`/`cancelledBy` không có trong response cho khách
+   * (backend chỉ trả khi includeInternalActors=true — xem BookingServiceImpl). */
   status: TicketStatus;
   passengerTripStatus: PassengerTripStatus;
   createdAt: string;

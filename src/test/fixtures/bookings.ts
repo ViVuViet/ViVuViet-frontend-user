@@ -17,7 +17,6 @@ export function makeTicket(overrides: Partial<TicketResponse> = {}): TicketRespo
     paymentCollected: null,
     collectedAmount: null,
     collectedAt: null,
-    collectedBy: null,
     status: "CONFIRMED",
     passengerTripStatus: "WAITING_PICKUP",
     createdAt: "2026-01-10T08:00:00+07:00",
