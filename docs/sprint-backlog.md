@@ -339,22 +339,22 @@ Nội dung WBS, tên công việc, người phụ trách, Story Point, thời gi
 
 ## Phụ lục 11 — Cân bằng đóng góp v4 (21/12/2026)
 
-> Số liệu net line đo trên `main` tại R3 (sau R2). Không đổi SP, WBS hay % đóng góp chính thức: mọi thành viên vẫn đúng **14,75 SP = 12,50%** (xem §2.5).
+> Số liệu net line đo trên `main` tại R5 (21/12/2026, sau tinh chỉnh). Không đổi SP, WBS hay % đóng góp chính thức: mọi thành viên vẫn đúng **14,75 SP = 12,50%** (xem §2.5).
 
 ### 11.1. Cân bằng net theo 8 thành viên
 
-| Thành viên | Baseline (net) | After R1 | Work R2 (thực tế) | Final tạm sau R2 | Ghi chú |
+| Thành viên | Baseline (net) | After R1 | Work R2 (thực tế) | Final sau R5 | Ghi chú (work cuối = final − after) |
 |---|---:|---:|---:|---:|---|
-| Đỗ Lê Hoàng | 11.689 | 12.507 | +1.882 | 14.389 | Vượt ngân sách 993; chờ R5 |
-| Lại Quốc Minh | 13.035 | 13.193 | +554 | 13.747 | Vượt ngân sách 307 |
-| Mạnh Hà Huy | 4.493 | 12.802 | +2.115 | 14.917 | Vượt ngân sách 698 |
-| Lê Quang Lộc | 3.842 | 12.647 | +1.227 | 13.874 | Vượt ngân sách 853 |
-| Vũ Hoàng Dương | 6.103 | 13.070 | +828 | 13.898 | Vượt ngân sách 430 |
-| Phạm Quốc Anh | 4.799 | 12.450 | +3.291 | 15.741 | Vượt ngân sách 1.050 |
+| Đỗ Lê Hoàng | 11.689 | 12.507 | +1.882 | 14.346 | Work cuối +1.839 (1.882 + docs R4 107 − tinh chinh 150) |
+| Lại Quốc Minh | 13.035 | 13.193 | +554 | 14.267 | Work cuối +1.074 (554 + nhận 550 − tinh chinh 30) |
+| Mạnh Hà Huy | 4.493 | 12.802 | +2.115 | 14.354 | Work cuối +1.552 (2.115 − chuyển 463 − tinh chinh 100) |
+| Lê Quang Lộc | 3.842 | 12.647 | +1.227 | 14.360 | Work cuối +1.713 (1.227 + docs R4 53 + nhận 463 − tinh chinh 30) |
+| Vũ Hoàng Dương | 6.103 | 13.070 | +828 | 14.402 | Work cuối +1.332 (828 + nhận 534 − tinh chinh 30) |
+| Phạm Quốc Anh | 4.799 | 12.450 | +3.291 | 14.405 | Work cuối +1.955 (3.291 + docs R4 8 − chuyển 1.084 − tinh chinh 260) |
 | Hà Đức Duy | 30.399 | 13.465 | 0 | 13.465 | Chỉ nhường; không viết thêm |
 | Nguyễn Thái Bình | 29.324 | 13.550 | 0 | 13.550 | Chỉ nhường; không viết thêm |
 
-Số đo bằng `measure-v4.py --current` (không tính package-lock); work thực tế lớn hơn ngân sách dự kiến 4.331 dòng (Hoàng 993, Minh 307, Huy 698, Lộc 853, Dương 430, Anh 1.050). Bước tinh chỉnh cuối R5 sẽ chốt lại cột Final — xem báo cáo cuối `temp/v4-final-report.md`.
+Số đo bằng `measure-v4.py --assert-final` sau tinh chỉnh R5 (không tính package-lock): **tổng net 113.149** (baseline 103.684 + work cuối 9.465); **max−min = 14.405 − 13.465 = 940 ≤ 1.000**. Chủ dự án 21/12 chọn giữ toàn bộ test/bằng chứng 45 ca + 11 BUG (work thực tế vượt ngân sách dự kiến 4.331) và chỉ cân chênh ≤ 1.000; chi tiết tinh chỉnh ở `temp/v4-adjust-log.tsv` (cắt 600 dòng comment/blank + chuyển 11 file test baseline 1.547 dòng) và báo cáo cuối `temp/v4-final-report.md`.
 
 ### 11.2. Chuyển giao (R1)
 
