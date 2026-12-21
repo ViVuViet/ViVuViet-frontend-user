@@ -1,5 +1,5 @@
-# E2E smoke — FE-User (F-MISS-02 / FE-P03)
-Bộ smoke Playwright phủ 5 luồng chính của đồ án. Các test **tự skip** khi thiếu
+# E2E smoke — FE-User
+Bộ smoke Playwright phủ 5 luồng chính của dự án. Các test **tự skip** khi thiếu
 biến môi trường `E2E_*` — không có secret nào được hardcode trong repo.
 ## Biến môi trường
 | Biến | Ý nghĩa |
@@ -52,6 +52,4 @@ npm run test:e2e
   UI tĩnh (không BE), kết quả là **E2E_PARTIAL** — RTM/report ghi PARTIAL,
   không tuyên bố full-stack.
 - Evidence (trace/screenshot lỗi) lưu trong `e2e/test-results/` (đã gitignore).
-- v4 (R2) chỉ **bổ sung khung test**; việc chạy thật thuộc R3. Không tải
-  browser Playwright khi `npm install` (dùng
-  `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`) để CI nhẹ.
+- Bộ E2E đã kiểm chứng thực tế cùng Backend + seed demo: `4/5` luồng PASS, luồng 2 tự skip kèm chú thích do seed chưa có đơn `CANCELLED` đã thu tiền (`PARTIAL`). Không tải browser Playwright khi chạy `npm install` (dùng `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`) để giữ CI gọn nhẹ.

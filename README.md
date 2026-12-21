@@ -28,7 +28,7 @@
 > [!IMPORTANT]
 > **Lưu ý dành cho giảng viên & người dùng thử nghiệm (Render Free Tier):**
 > Hệ thống Backend được triển khai trên **Render Free Tier** (server không bật 24/7 và sẽ tự chuyển sang trạng thái ngủ khi không có request).
-> Trước khi trải nghiệm, vui lòng **mở trước trang Swagger UI** tại https://vivuviet-backend-abq6.onrender.com/swagger-ui/index.html và **đợi server khởi động xong (khoảng 30–60 giây cho đến khi giao diện Swagger UI tải hoàn tất)** rồi mới truy cập vào 3 cổng Frontend trên Cloudflare Pages (`user`, `admin`, `driver`) để sử dụng ổn định.
+> Trước khi trải nghiệm, vui lòng **mở trước trang Swagger UI** tại https://vivuviet-backend-abq6.onrender.com/swagger-ui/index.html và **đợi server khởi động xong (khoảng 1–2,5 phút cho đến khi giao diện Swagger UI tải hoàn tất)** rồi mới truy cập vào 3 cổng Frontend trên Cloudflare Pages (`user`, `admin`, `driver`) để sử dụng ổn định.
 
 ---
 

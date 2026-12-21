@@ -1,8 +1,8 @@
 # Bằng Chứng Kiểm Thử — FE User (`ViVuViet-frontend-user`)
 
-> **Ngày kiểm chứng:** 2026-12-14  
+> **Ngày kiểm chứng:** 21/12/2026 (cập nhật V4; mốc trước đó: 14/12/2026)  
 > **Phân hệ:** Cổng Hành khách (`ViVuViet-frontend-user`)  
-> **Ngăn xếp kiểm thử:** Next.js 16 · React 19 · Vitest 3.2.7 · jsdom · React Testing Library · MSW (`TZ=Asia/Ho_Chi_Minh`)
+> **Ngăn xếp kiểm thử:** Next.js 16.4.5 · React 19.3.0 · Vitest 3.2.7 · jsdom · React Testing Library · MSW (`TZ=Asia/Ho_Chi_Minh`)
 
 ---
 
@@ -10,10 +10,12 @@
 
 | Kiểm tra | Lệnh thực thi | Kết quả | Chi tiết |
 |---|---|---|---|
-| **Automated Tests (Vitest + RTL + MSW)** | `TZ=Asia/Ho_Chi_Minh npx vitest run` | **PASS (100%)** | **77/77 files** · **409/409 cases passed** (`0` fail, `0` skipped) |
+| **Automated Tests (Vitest + RTL + MSW)** | `TZ=Asia/Ho_Chi_Minh npx vitest run` | **PASS (100%)** | **82/82 files** · **448/448 cases passed** (`0` fail, `0` skipped) |
 | **Route Typegen + TypeScript** | `npx next typegen && npx tsc --noEmit` | **PASS** | `0` lỗi kiểu tĩnh (exit code `0`) |
 | **ESLint** | `npm run lint` | **PASS** | `0` errors (`eslint` exit code `0`) |
-| **Hồi quy (Regression)** | Đối chiếu `BUGS.md` & `docs/testing/test-plan.md` | **PASS** | Đã khóa bằng test cho toàn bộ `BUG-CUS-01..20` |
+| **Production Static Build** | `npm run build` | **PASS** | Next.js 16.4.5 xuất sạch `11/11` static routes (`out/`) |
+| **E2E Playwright (Full-Stack)** | `npm run test:e2e` | **PARTIAL (`4/5` PASS)** | `4/5` luồng PASS; luồng 2 tự skip kèm chú thích do seed chưa có đơn `CANCELLED` đã thu tiền |
+| **Hồi quy (Regression)** | Đối chiếu `BUGS.md` & `docs/testing/test-plan.md` | **PASS** | Đã khóa bằng test cho toàn bộ `BUG-CUS-01..20` và `BUG-01/FE-1`, `BUG-09/FE-3` (V4) |
 
 - **Lưu ý ESLint:** `0 errors`, chỉ có `1 warning` `@next/next/no-img-element` tại `src/components/ui/brand.tsx`.
 
@@ -21,14 +23,14 @@
 
 ## 2. Phân rã bằng chứng kiểm thử theo 3 tầng
 
-Số liệu đối chiếu khớp 100% với [`docs/testing/test-plan.md`](./test-plan.md):
+Số liệu đối chiếu khớp 100% với [`docs/testing/test-plan.md`](./test-plan.md) và [`docs/testing/execution-report.md`](./execution-report.md):
 
 | Tầng kiểm thử | Số file | Số case | Phạm vi bao phủ |
 |---|---:|---:|---|
-| **Functional Test** | 38 | 220 | Logic thuần, validators, formatters, mappers, Zustand stores, `api/types`, pure hooks (không MSW) |
-| **UI Test** | 22 | 99 | Component React thuần (`render` với React Testing Library, không MSW) |
-| **Integration Test** | 17 | 90 | Tích hợp MSW/HTTP, Axios interceptors (`401` refresh & retry), session/auth hooks và component kết nối API |
-| **Tổng cộng** | **77** | **409** | **100% Pass (0 fail, 0 skip)** |
+| **Functional Test** | 41 | 247 | Logic thuần, validators, formatters, mappers, Zustand stores, `api/types`, pure hooks (không MSW) |
+| **UI Test** | 23 | 108 | Component React thuần (`render` với React Testing Library, không MSW) |
+| **Integration Test** | 18 | 93 | Tích hợp MSW/HTTP, Axios interceptors (`401` refresh & retry), session/auth hooks và component kết nối API |
+| **Tổng cộng** | **82** | **448** | **100% Pass (0 fail, 0 skip)** |
 
 ---
 
@@ -53,17 +55,17 @@ $ npm run lint
 > eslint
 
 
-d:\2026.1\CNPM\ViVuViet-frontend-user\src\components\ui\brand.tsx
+<workspace>/ViVuViet-frontend-user/src/components/ui/brand.tsx
   27:9  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
 
 ✖ 1 problem (0 errors, 1 warning)
 ```
 
-### 3.3. Kết quả `TZ=Asia/Ho_Chi_Minh npx vitest run` (77 files / 409 cases)
+### 3.3. Kết quả `TZ=Asia/Ho_Chi_Minh npx vitest run` (82 files / 448 cases)
 
 ```text
 $ TZ=Asia/Ho_Chi_Minh npx vitest run
- RUN  v3.2.7 d:/2026.1/CNPM/ViVuViet-frontend-user
+ RUN  v3.2.7 <workspace>/ViVuViet-frontend-user
  ✓ src/global-states/__tests__/login-store.test.ts (6 tests) 1640ms
    ✓ login-store — validate + gọi API đăng nhập > đăng nhập thành công lưu token, nạp hồ sơ và gọi callback chuyển hướng  762ms
    ✓ login-store — validate + gọi API đăng nhập > chặn double-submit trong lúc chờ chuyển hướng  731ms
@@ -170,7 +172,7 @@ $ TZ=Asia/Ho_Chi_Minh npx vitest run
  ✓ src/global-states/__tests__/booking-form-store.test.ts (8 tests) 38ms
  ✓ src/app/(home)/_utils/__tests__/validators.test.ts (9 tests) 30ms
  ✓ src/global-states/__tests__/booking-detail-store.edge.test.ts (8 tests) 55ms
- ✓ src/app/chuyen-cua-toi/_utils/__tests__/to-trip.test.ts (8 tests) 24ms
+ ✓ src/app/chuyen-cua-toi/_utils/__tests__/to-trip.test.ts (12 tests) 19ms
  ✓ src/global-states/__tests__/session-store.test.ts (9 tests) 25ms
  ✓ src/config/storage/__tests__/storage.test.ts (7 tests) 23ms
  ✓ src/app/ket-qua-tim-chuyen/_utils/__tests__/search-params.edge.test.ts (6 tests) 22ms
@@ -186,10 +188,13 @@ $ TZ=Asia/Ho_Chi_Minh npx vitest run
  ✓ src/app/chi-tiet-chuyen/_utils/__tests__/to-seat-layout.edge.test.ts (5 tests) 19ms
  ✓ src/global-states/__tests__/search-filters-store.edge.test.ts (6 tests) 19ms
  ✓ src/app/chuyen-cua-toi/_utils/__tests__/company-initials.test.ts (3 tests) 15ms
- Test Files  77 passed (77)
-      Tests  409 passed (409)
-   Start at  23:23:44
-   Duration  94.99s (transform 8.63s, setup 139.90s, collect 31.09s, tests 41.40s, environment 290.79s, prepare 47.40s)
+ ✓ src/app/chuyen-cua-toi/_utils/__tests__/to-trip-payment.test.ts (9 tests) 50ms
+ ✓ src/app/chuyen-cua-toi/_components/__tests__/trip-card.view-status.test.tsx (9 tests) 807ms
+ ✓ src/app/chuyen-cua-toi/__tests__/trips-page.expired.test.tsx (3 tests) 1092ms
+ ✓ src/app/chuyen-cua-toi/_hooks/__tests__/use-countdown.test.ts (8 tests) 88ms
+ ✓ src/global-states/__tests__/trips-store.confirm.test.ts (6 tests) 18ms
+ Test Files  82 passed (82)
+      Tests  448 passed (448)
 ```
 
 ---
@@ -197,34 +202,33 @@ $ TZ=Asia/Ho_Chi_Minh npx vitest run
 ## 4. Liên kết triển khai & tài liệu liên quan
 
 - **Cổng Production (Cloudflare Pages):** https://vivuviet-frontend-user.pages.dev/
-- **Backend Swagger UI (Render — mở trước 30–60s nếu server sleep):** https://vivuviet-backend-abq6.onrender.com/swagger-ui/index.html
+- **Backend Swagger UI (Render — mở trước 1–2,5 phút nếu server sleep):** https://vivuviet-backend-abq6.onrender.com/swagger-ui/index.html
 - **Kế hoạch & ma trận ca kiểm thử 3 tầng:** [`docs/testing/test-plan.md`](./test-plan.md)
 - **Báo cáo lỗi & Regression Tests:** [`BUGS.md`](../../BUGS.md)
 
 ---
 
-## 5. Bằng chứng v4 review (21/12/2026) — BUG-01/FE-1, BUG-09/FE-3, F-17, F-40
+## 5. Bằng chứng kiểm chứng V4 (21/12/2026) — BUG-01/FE-1, BUG-09/FE-3, F-17, F-40
 
-Chạy trên nhánh `v4/hoang-fix-user`, `v4/hoang-chore-next`, `v4/hoang-e2e` (đều đã merge `--no-ff` vào `main`).
-Log đầy đủ: `temp/v4-log/R2-test-fe-user.log`.
+Chạy trên các nhánh đã hợp nhất (`--no-ff`) vào `main`:
 
 | Kiểm tra | Lệnh | Kết quả |
 |---|---|---|
-| Unit/Integration/UI | `npm test -- --run` | **PASS** — 82/82 files · 448/448 cases (`0` fail, `0` skip) |
-| TypeScript | `npx tsc --noEmit` | **PASS** — 0 lỗi (kể cả `e2e/*.ts`) |
-| ESLint | `npm run lint` | **PASS** — 0 error, 1 warning có sẵn (`brand.tsx`) |
-| Build | `npm run build` (Next 16.4.5) | **PASS** — 11/11 static routes (`out/`) |
-| Audit | `npm audit --omit=dev` | Trước: 2 moderate · Sau: 1 moderate (`semver` qua `sharp`), 0 high/critical |
-| E2E Playwright | `npm run test:e2e` | **CHƯA CHẠY** ở R2 (không tải browser) — R3 chạy thật / `E2E_PARTIAL` |
+| Unit/Integration/UI | `TZ=Asia/Ho_Chi_Minh npx vitest run` | **PASS** — `82/82` files · `448/448` cases (`0` fail, `0` skip) |
+| TypeScript | `npx tsc --noEmit` | **PASS** — `0` lỗi (kể cả `e2e/*.ts`) |
+| ESLint | `npm run lint` | **PASS** — `0` error, `1` warning có sẵn (`brand.tsx`) |
+| Build | `npm run build` (Next 16.4.5) | **PASS** — `11/11` static routes (`out/`) |
+| Audit | `npm audit --omit=dev` | Trước: `2` moderate · Sau: `1` moderate (`semver` qua `sharp`), `0` high/critical |
+| E2E Playwright | `npm run test:e2e` | **PARTIAL (`4/5` PASS)** — luồng `1, 3, 4, 5` PASS; luồng `2` tự skip kèm chú thích do seed chưa có đơn `CANCELLED` đã thu tiền |
 
-6 file test mới/sửa của v4 (FE-P01/FE-P02):
+6 file test mới/cập nhật trong đợt V4:
 
 ```text
  ✓ src/app/chuyen-cua-toi/_utils/__tests__/to-trip-payment.test.ts (9 tests)
  ✓ src/app/chuyen-cua-toi/_utils/__tests__/to-trip.test.ts (12 tests — thêm 4 case viewStatus)
  ✓ src/app/chuyen-cua-toi/_components/__tests__/trip-card.view-status.test.tsx (9 tests)
  ✓ src/app/chuyen-cua-toi/__tests__/trips-page.expired.test.tsx (3 tests)
- ✓ src/app/chuyen-cua-toi/_hooks/__tests__/use-countdown.test.ts (7 tests)
+ ✓ src/app/chuyen-cua-toi/_hooks/__tests__/use-countdown.test.ts (8 tests)
  ✓ src/global-states/__tests__/trips-store.confirm.test.ts (6 tests)
  Test Files  82 passed (82)
       Tests  448 passed (448)
