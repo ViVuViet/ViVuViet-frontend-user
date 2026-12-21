@@ -49,3 +49,5 @@ design/
 
 
 .playwright-mcp/
+# Playwright e2e evidence
+e2e/test-results/
