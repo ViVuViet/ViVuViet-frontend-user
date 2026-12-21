@@ -119,13 +119,22 @@ describe("toTrip — ưu tiên viewStatus từ API", () => {
     expect(trip.statusLabel).toBe("Hết hạn giữ chỗ");
   });
 
-  it("viewStatus CONFIRMED thắng status CANCELLED khi API khẳng định còn hiệu lực", () => {
+  it("viewStatus BOOKED thắng status CANCELLED khi API khẳng định còn hiệu lực", () => {
     const trip = toTrip(
-      makeBooking({ status: "CANCELLED", viewStatus: "CONFIRMED" }),
+      makeBooking({ status: "CANCELLED", viewStatus: "BOOKED" }),
     );
 
     expect(trip.status).toBe("confirmed");
     expect(trip.statusLabel).toBeUndefined();
+  });
+
+  it("viewStatus BOOKED chưa thu tiền vẫn cho khách hủy vé (canCancel = true)", () => {
+    const trip = toTrip(
+      makeBooking({ status: "CONFIRMED", viewStatus: "BOOKED" }),
+    );
+
+    expect(trip.status).toBe("confirmed");
+    expect(trip.canCancel).toBe(true);
   });
 
   it("viewStatus PICKED_UP → đang di chuyển; COMPLETED → hoàn thành; BOOKED → đã xác nhận", () => {
