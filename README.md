@@ -6,11 +6,12 @@
 
 ## 1. Ngăn xếp công nghệ
 
-- **Framework:** Next.js 16 (App Router, cấu hình `output: "export"` xuất tĩnh) & React 19
+- **Framework:** Next.js 16.4.5 (App Router, cấu hình `output: "export"` xuất tĩnh) & React 19 — nâng từ 16.4.3 trong v4 (F-17), xem `docs/BUILD.md`
 - **Styling:** Tailwind CSS v4
 - **Quản lý trạng thái & Server State:** Zustand + TanStack React Query
 - **HTTP Client:** Axios (`src/api/client/base.ts`)
-- **Kiểm thử & Chất lượng mã nguồn:** Vitest, Testing Library, MSW v2, TypeScript, ESLint
+- **Kiểm thử & Chất lượng mã nguồn:** Vitest, Testing Library, MSW v2, TypeScript, ESLint; khung E2E `@playwright/test` tại `e2e/` (xem `e2e/README.md`)
+- **Trạng thái v4 review (21/12/2026):** 82 file / 448 case Vitest xanh, 0 lỗi tsc, 0 lỗi lint, build Next 16.4.5 xanh; `npm audit --omit=dev` còn 1 moderate (`semver` qua `sharp`), 0 high/critical; BUG-01/FE-1 và BUG-09/FE-3 đã sửa (`BUGS.md`)
 
 ---
 
@@ -79,7 +80,16 @@ npm run typecheck
 
 # 6. Build static export ra thư mục out/
 npm run build
+
+# 7. E2E smoke Playwright (chỉ khi có môi trường BE+seed; cần cài browser trước)
+#    npx playwright install chromium
+#    npm run test:e2e
 ```
+
+> **Bảo mật (F-18):** `next.config.ts` khai báo 3 header cơ bản (`X-Content-Type-Options`,
+> `Referrer-Policy`, `X-Frame-Options`). Với `output: "export"` Next không tự áp dụng headers —
+> cần khai báo tương ứng ở Cloudflare Pages. Rủi ro token lưu `localStorage` và kế hoạch chuyển
+> sang httpOnly cookie được ghi trong [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) §4.
 
 ---
 

@@ -120,7 +120,7 @@ Bên cạnh luồng đặt chỗ chính, Epic còn bao gồm những chức năn
 | PBI-2.9 | Xác nhận đặt chỗ | Là khách, tôi muốn xác nhận đơn trước khi hết hạn giữ ghế để chốt chỗ (`CONFIRMED`). | Must | 5 | Hoàn thành | `confirm-booking.ts`; `POST /me/bookings/{id}/confirm` |
 | PBI-2.10 | Trang đặt chỗ thành công | Là khách, tôi muốn xem xác nhận đặt chỗ thành công và hành động tiếp theo để yên tâm. | Should | 3 | Hoàn thành | `dat-cho-thanh-cong/_components/*` (success-hero, success-actions) |
 | PBI-2.11 | Hủy đơn đặt chỗ | Là khách, tôi muốn hủy đơn đã đặt để chủ động khi thay đổi kế hoạch. | Should | 3 | Hoàn thành | `cancel-booking.ts`, `cancel-modal.tsx`; `POST /me/bookings/{id}/cancel` |
-| PBI-2.12 | “Chuyến của tôi” theo 4 nhóm trạng thái | Là khách, tôi muốn xem đơn theo nhóm Sắp tới / Đang đi / Đã xong / Đã hủy để theo dõi chuyến của mình. | Must | 8 | Hoàn thành | `GET /me/bookings/{upcoming,in-progress,completed,cancelled}`; `trip-tabs.tsx`, `trips-page.tsx` |
+| PBI-2.12 | “Chuyến của tôi” theo 4 nhóm trạng thái | Là khách, tôi muốn xem đơn theo nhóm Sắp tới / Đang đi / Đã xong / Đã hủy để theo dõi chuyến của mình. | Must | 8 | Hoàn thành | `GET /me/bookings` (4 nhóm suy ra ở client); `trip-tabs.tsx`, `trips-page.tsx`, `trip-card.tsx` — v4: dùng `viewStatus`, đồng hồ giữ chỗ, nhãn "Hết hạn giữ chỗ", lỗi xác nhận theo thẻ, ghi chú "Đã thu … · chờ hoàn" (`BUG-01/FE-1`, `BUG-09/FE-3`) |
 | PBI-2.13 | Lọc và tra cứu lịch sử đặt vé | Là khách, tôi muốn lọc theo tuyến và tìm theo mã để tra cứu lịch sử. | Should | 5 | Đang thực hiện | `trip-filters.tsx`, `trips-store.ts` (lọc theo tuyến/mã phía client); backend có `GET /me/bookings` (page/size/status/routeId/q) nhưng FE khách chưa nối; nút “xem thêm” hiện giả lập phía client |
 | PBI-2.14 | Vé điện tử và mã QR hiển thị | Là khách, tôi muốn xem vé điện tử kèm mã QR để xuất trình khi lên xe. | Should | 5 | Đang thực hiện | `ticket-card.tsx`, `ticket-view.tsx`, `ticket-qr.tsx` — vé điện tử hiển thị đầy đủ; **mã QR hiện chỉ là hình trang trí (chưa sinh QR thật)**; backend chưa có quét QR (xem mục 6) |
 | PBI-2.15 | Hồ sơ khách hàng | Là khách, tôi muốn xem và cập nhật họ tên, email của mình (số điện thoại chỉ đọc). | Must | 5 | Hoàn thành | `GET/PATCH /me/profile`; `profile-page.tsx`, `profile-form.tsx`, `profile-store.ts` |
@@ -260,6 +260,7 @@ Các công việc này được phân loại là **Technical Debt (nợ kỹ thu
 | TD-4 | Chuyển tọa độ ghế cho chuyến cũ | Ghế chuyến cũ có `rowNo`/`columnNo` null; chuyến đã có đặt vé cần chuyển dữ liệu trước khi đổi xe. | Could |
 | TD-5 | Tham số `status` ở báo cáo doanh thu cũ | Chỉ áp dụng cho trường giá trị vé cũ, không lọc chỉ số trong `analytics` — cần thống nhất hành vi. | Could |
 | TD-6 | Đồng bộ trạng thái `TERMINATED` ở FE khách | Mapper FE hiện coi `TERMINATED` là “hoàn thành”; cần chuyển sang nhóm “đã hủy”. | Should |
+| TD-7 | Chuyển token từ `localStorage` sang httpOnly cookie (v4 F-18) | Giảm rủi ro XSS; cần đổi cả BE (set-cookie) + 3 FE; v4 chỉ thêm security headers cơ bản (`next.config.ts`). | Should |
 
 Các hạng mục trên được ghi nhận dựa trên những vấn đề cụ thể trong mã nguồn và tài liệu backend, thay vì được đưa vào Backlog như những chức năng mới. Mỗi mục có mức ưu tiên riêng để nhóm có cơ sở xem xét trong quá trình lập kế hoạch Sprint.
 

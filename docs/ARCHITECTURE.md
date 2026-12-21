@@ -74,3 +74,15 @@ flowchart TD
 | 3 | **Custom Hook & TanStack Query** | Tách logic gọi API, đồng bộ URL params, kiểm soát modal và guard route ra khỏi JSX qua custom hooks (`useRequireAuth`, `useSeatMap`, `useBookingPanel`, `use-trips`, `use-areas`). | `src/hooks/*.ts`, `src/api/*/tanstack/*.ts`, `src/app/**/_hooks/*.ts` |
 | 4 | **Route Guard Pattern** | `RequireAuth` (`useRequireAuth`) kiểm tra `ready` + `user`, chuyển hướng an toàn qua `readNextPath` (chống Open Redirect `BUG-CUS-03`). | `src/components/auth/require-auth.tsx`, `src/components/auth/guest-guard.tsx` |
 | 5 | **Adapter / Normalizer Pattern** | Hàm chuyển đổi dữ liệu BE sang ViewModel UI (`toSeatLayout`, `toRide`, `toTrip`) kèm chặn `NaN`/`Infinity` và lọc tọa độ không hợp lệ (`BUG-CUS-04..07`, `BUG-CUS-18`). | `src/app/**/_utils/*.ts` |
+
+---
+
+## 4. Residual risk & kế hoạch bảo mật (v4 review — F-18)
+
+| Rủi ro | Hiện trạng | Giảm thiểu trong v4 | Kế hoạch tiếp theo |
+|---|---|---|---|
+| **Token lưu `localStorage`** (`accessToken`/`refreshToken` qua `src/config/storage.ts`) → đọc được nếu có XSS | Còn nguyên (đổi kiến trúc ngoài phạm vi v4) | 3 security headers cơ bản trong `next.config.ts` (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`); không CSP vì Next cần inline script hydration (xem `docs/BUILD.md`) | Chuyển sang **httpOnly cookie** (`SameSite=Lax/Strict`, `Secure`, CSRF token) cho refresh/access token: đổi cả 4 repo (BE set-cookie + 3 FE bỏ đọc localStorage); lên lịch sprint sau, ghi tech-debt |
+| **JWT tự viết ở BE** | Đã có test expiry/tamper; không đổi thư viện trong v4 | — | Cân nhắc dùng thư viện chuẩn (jjwt) khi refactor auth |
+| Static export (`output: "export"`) không áp dụng `headers()` | Next cảnh báo khi build | Ghi chú trong `docs/BUILD.md` | Khai báo `_headers` trên Cloudflare Pages cho bộ 3 header tương ứng |
+
+Các tech-debt v4 khác (F-19, F-20 — hiệu năng/độ lớn `TripServiceImpl` phía BE) ghi trong `docs/REVIEW_RESPONSE_V4.md` của backend (ngoài phạm vi repo này).

@@ -8,7 +8,7 @@
 
 ## 1. Cổng kiểm tra Regression trước Release
 
-- [x] **Vitest Suite:** `TZ=Asia/Ho_Chi_Minh npx vitest run` chạy sạch **77/77 files · 409/409 cases pass (0 fail, 0 `.skip`, 0 `it.fails`)** theo báo cáo [`execution-report.md`](./execution-report.md).
+- [x] **Vitest Suite:** `TZ=Asia/Ho_Chi_Minh npx vitest run` (`npm test -- --run`) chạy sạch **82/82 files · 448/448 cases pass (0 fail, 0 `.skip`, 0 `it.fails`)** theo báo cáo [`execution-report.md`](./execution-report.md).
 - [x] **Static Analysis & TypeScript:** `npx next typegen && npx tsc --noEmit` đạt `0` lỗi kiểu tĩnh; `npm run lint` đạt `0` errors (1 warning `@next/next/no-img-element` tại `src/components/ui/brand.tsx`).
 - [x] **Production Static Export Build:** `npx next build --webpack` xuất sạch thư mục tĩnh `out/` (`11/11` routes) phục vụ Cloudflare Pages ([`docs/BUILD.md`](../BUILD.md)).
 - [x] **Auth, Session & PII Isolation:** Guard `RequireAuth` bảo vệ `/chuyen-cua-toi`, `/ho-so`, `/dat-cho-thanh-cong`; đăng xuất hoặc 401 xóa sạch token, `profile-store`, `trips-store`, `savedContact` và `QueryClient` cache; `readNextPath` chặn open-redirect (`//`, `/\`, ký tự điều khiển).
@@ -39,6 +39,9 @@
 | `BUG-CUS-18` | `toSeatLayout` bỏ qua ghế mã cột `0` (`A00`) không xếp nhầm lối đi | `src/app/chi-tiet-chuyen/_utils/to-seat-layout.ts` | `src/app/chi-tiet-chuyen/_utils/__tests__/to-seat-layout.test.ts` | **FIXED & LOCKED** |
 | `BUG-CUS-19` | `goToPage` kẹp biên về số nguyên `>= 1` | `src/global-states/search-filters-store.ts` | `src/global-states/__tests__/search-filters-store.edge.test.ts` | **FIXED & LOCKED** |
 | `BUG-CUS-20` | Validate độ dài mật khẩu trên giá trị gốc (không trim lệch payload) | `src/app/dang-ky/_utils/register-validators.ts` | `src/app/dang-ky/_utils/__tests__/register-validators.test.ts` | **FIXED & LOCKED** |
+| `BUG-01` (FE-1, v4) | Ghi chú thanh toán đọc từ API: vé hủy đã thu → "Đã thu … · chờ hoàn"; đã xác nhận đã thu → "Đã thanh toán …"; ẩn Hủy vé khi đã thu | `src/app/chuyen-cua-toi/_utils/to-trip.ts`, `src/api/booking/api/types.ts` | `chuyen-cua-toi/_utils/__tests__/to-trip-payment.test.ts`, `chuyen-cua-toi/_utils/__tests__/to-trip.test.ts`, `chuyen-cua-toi/_components/__tests__/trip-card.view-status.test.tsx` | **FIXED & LOCKED** |
+| `BUG-09` (FE-3, v4) | viewStatus ưu tiên; EXPIRED → "Hết hạn giữ chỗ" không nút; countdown giữ chỗ tự khóa nút; actionError theo thẻ `role=alert`; không optimistic CONFIRMED, refetch 409, chặn double-submit | `src/app/chuyen-cua-toi/_hooks/use-hold-countdown.ts`, `_components/trip-card.tsx`, `src/global-states/trips-store.ts` | `chuyen-cua-toi/_components/__tests__/trip-card.view-status.test.tsx`, `chuyen-cua-toi/__tests__/trips-page.expired.test.tsx`, `chuyen-cua-toi/_hooks/__tests__/use-countdown.test.ts`, `global-states/__tests__/trips-store.confirm.test.ts`, `chuyen-cua-toi/_utils/__tests__/to-trip.test.ts` | **FIXED & LOCKED** |
+| `F-17/F-40` (v4) | Next 16.4.5 (audit 1 moderate còn lại), bỏ `collectedBy` khỏi type vé, security headers cơ bản | `package.json`, `next.config.ts`, `src/api/booking/api/types.ts` | `npx tsc --noEmit`, `npm run build`, `npm audit --omit=dev` | **DONE** |
 
 ---
 
@@ -47,6 +50,8 @@
 - [x] **Tìm chuyến & Lọc kết quả:** Chọn điểm đi/đến/ngày hợp lệ -> `/ket-qua-tim-chuyen` -> lọc khung giờ, nhà xe, sắp xếp giá/giờ khởi hành, chuyển trang `>= 1`.
 - [x] **Xem sơ đồ ghế & Đặt vé:** Chọn chuyến -> `/chi-tiet-chuyen` -> chọn ghế trống -> điền thông tin hành khách -> tạo đặt chỗ -> chuyển `/dat-cho-thanh-cong` hiển thị vé điện tử.
 - [x] **Quản lý Chuyến của tôi & Hủy vé:** Xem danh sách vé theo 4 tab (bao gồm `Đang đi`), lọc theo tuyến, mở `CancelModal` xác nhận hủy vé an toàn không double-submit.
+- [x] **Hết hạn giữ chỗ & lỗi xác nhận (v4):** Đơn `viewStatus=EXPIRED` hiện "Hết hạn giữ chỗ" và không còn nút Xác nhận/Hủy; đơn HOLDING quá `holdExpiresAt` tự khóa nút theo đồng hồ; confirm 409 hiện `role="alert"` đúng thẻ và không đổi sang CONFIRMED.
+- [x] **Vé đã hủy đã thu tiền (v4):** Thẻ hiện "Đã thu … · chờ hoàn", không hiện "chưa thanh toán".
 - [x] **Đăng nhập / Đăng ký / Hồ sơ & Refresh Token 401:** Refresh token tự động khi 401 (khử trùng 1 lần gọi `/auth/refresh` khi nhiều request song song), xóa phiên hoàn toàn khi refresh thất bại hoặc đăng xuất.
 
 ---

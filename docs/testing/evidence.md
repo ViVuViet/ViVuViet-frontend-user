@@ -200,3 +200,32 @@ $ TZ=Asia/Ho_Chi_Minh npx vitest run
 - **Backend Swagger UI (Render — mở trước 30–60s nếu server sleep):** https://vivuviet-backend-abq6.onrender.com/swagger-ui/index.html
 - **Kế hoạch & ma trận ca kiểm thử 3 tầng:** [`docs/testing/test-plan.md`](./test-plan.md)
 - **Báo cáo lỗi & Regression Tests:** [`BUGS.md`](../../BUGS.md)
+
+---
+
+## 5. Bằng chứng v4 review (21/12/2026) — BUG-01/FE-1, BUG-09/FE-3, F-17, F-40
+
+Chạy trên nhánh `v4/hoang-fix-user`, `v4/hoang-chore-next`, `v4/hoang-e2e` (đều đã merge `--no-ff` vào `main`).
+Log đầy đủ: `temp/v4-log/R2-test-fe-user.log`.
+
+| Kiểm tra | Lệnh | Kết quả |
+|---|---|---|
+| Unit/Integration/UI | `npm test -- --run` | **PASS** — 82/82 files · 448/448 cases (`0` fail, `0` skip) |
+| TypeScript | `npx tsc --noEmit` | **PASS** — 0 lỗi (kể cả `e2e/*.ts`) |
+| ESLint | `npm run lint` | **PASS** — 0 error, 1 warning có sẵn (`brand.tsx`) |
+| Build | `npm run build` (Next 16.4.5) | **PASS** — 11/11 static routes (`out/`) |
+| Audit | `npm audit --omit=dev` | Trước: 2 moderate · Sau: 1 moderate (`semver` qua `sharp`), 0 high/critical |
+| E2E Playwright | `npm run test:e2e` | **CHƯA CHẠY** ở R2 (không tải browser) — R3 chạy thật / `E2E_PARTIAL` |
+
+6 file test mới/sửa của v4 (FE-P01/FE-P02):
+
+```text
+ ✓ src/app/chuyen-cua-toi/_utils/__tests__/to-trip-payment.test.ts (9 tests)
+ ✓ src/app/chuyen-cua-toi/_utils/__tests__/to-trip.test.ts (12 tests — thêm 4 case viewStatus)
+ ✓ src/app/chuyen-cua-toi/_components/__tests__/trip-card.view-status.test.tsx (9 tests)
+ ✓ src/app/chuyen-cua-toi/__tests__/trips-page.expired.test.tsx (3 tests)
+ ✓ src/app/chuyen-cua-toi/_hooks/__tests__/use-countdown.test.ts (7 tests)
+ ✓ src/global-states/__tests__/trips-store.confirm.test.ts (6 tests)
+ Test Files  82 passed (82)
+      Tests  448 passed (448)
+```

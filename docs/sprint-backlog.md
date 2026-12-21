@@ -88,6 +88,31 @@ Mỗi hạng mục công việc trong Sprint Backlog được gắn với các m
 | Nguyễn Thái Bình | Frontend/UI (cả ba cổng) |
 | Lại Quốc Minh | Backend (xe/tài xế, phân công), tích hợp |
 
+### 2.5. Phân bổ Story Point theo thành viên (đã cân bằng)
+
+Tổng 118 Story Point chia đều cho **8/8 thành viên**: mỗi người **14,75 SP = 12,50%**
+(tổng 8 × 14,75 = 118,00). Hai WBS nhiều người duy nhất được chia lại theo vai trò
+phân tích/test (bỏ cách chia đều cũ, không còn số lẻ):
+
+| Thành viên | Story Point | Tỷ lệ |
+|---|---:|---:|
+| Đỗ Lê Hoàng | 14,75 | 12,50% |
+| Mạnh Hà Huy | 14,75 | 12,50% |
+| Lê Quang Lộc | 14,75 | 12,50% |
+| Vũ Hoàng Dương | 14,75 | 12,50% |
+| Phạm Quốc Anh | 14,75 | 12,50% |
+| Hà Đức Duy | 14,75 | 12,50% |
+| Nguyễn Thái Bình | 14,75 | 12,50% |
+| Lại Quốc Minh | 14,75 | 12,50% |
+| **Tổng** | **118,00** | **100,00%** |
+
+Hai dòng WBS chia lại (tổng SP từng WBS không đổi; không đổi người phụ trách):
+
+| WBS | Tổng SP | Phân bổ theo thành viên | Ghi chú |
+|---|---:|---|---|
+| 1.1.2 — Phân tích xác định yêu cầu của cả hệ thống | 3 | Hoàng 0,75 · Dương 0,50 · Anh 0,50 · Bình 0,25 · Minh 0,25 · Huy 0,25 · Lộc 0,25 · Duy 0,25 | PM chủ trì; Dương/Anh phụ trách nhóm yêu cầu auth/booking |
+| 2.2.4 — Test luồng phân công và cập nhật trạng thái | 2 | Huy 0,75 · Lộc 0,75 · Dương 0,50 | Huy/Lộc chủ trì test backend, Dương tập trung code dispatch |
+
 ---
 
 ## 3. Sprint 1 — Nền tảng & Quản lý danh mục
@@ -102,7 +127,7 @@ Mỗi hạng mục công việc trong Sprint Backlog được gắn với các m
 |---|---|---|---|---:|---|---|---:|---|---|
 | 1.1 | **Thiết lập hệ thống & UI/UX tổng thể** | Setup | Đỗ Lê Hoàng, Hà Đức Duy, Nguyễn Thái Bình | 5 | 27/10/2026 | 28/10/2026 | 2 | PBI-1.9, 5.9 | Hoàn thành |
 | 1.1.1 | Khởi tạo repository, cấu hình môi trường | Setup | Đỗ Lê Hoàng | 2 | 27/10/2026 | 27/10/2026 | 1 | PBI-1.9, 5.8 | Hoàn thành |
-| 1.1.2 | Phân tích xác định yêu cầu của cả hệ thống | Analysis | Cả Nhóm | 3 | 27/10/2026 | 28/10/2026 | 2 | — | Hoàn thành |
+| 1.1.2 | Phân tích xác định yêu cầu của cả hệ thống | Analysis | Cả Nhóm (chia lại: xem §2.5) | 3 | 27/10/2026 | 28/10/2026 | 2 | — | Hoàn thành |
 | 1.2 | **Thiết kế CSDL Tổng thể (ERD)** | Database | Mạnh Hà Huy, Lê Quang Lộc | 5 | 28/10/2026 | 29/10/2026 | 2 | — | Hoàn thành |
 | 1.2.1 | Phân tích & Thiết kế CSDL chung toàn hệ thống | Database | Mạnh Hà Huy, Lê Quang Lộc | 5 | 28/10/2026 | 29/10/2026 | 2 | — | Hoàn thành |
 | 1.3 | **Feature 1: Xác thực & Phân quyền** | Backend/Frontend | Vũ Hoàng Dương, Phạm Quốc Anh, Hà Đức Duy | 10 | 30/10/2026 | 02/11/2026 | 4 | PBI-1.1 → 1.6, 1.8 | Hoàn thành |
@@ -159,7 +184,7 @@ Nền tảng bốn kho chạy được với đầy đủ xác thực – phân 
 | 2.2.1 | Thiết kế bảng Xe, Tài xế, Phân công | Database | Mạnh Hà Huy, Lê Quang Lộc | 3 | 16/11/2026 | 16/11/2026 | 1 | PBI-5.3 | Hoàn thành |
 | 2.2.2 | Viết API CRUD Xe/Tài xế, API phân công chuyến | Backend | Lại Quốc Minh, Đỗ Lê Hoàng | 6 | 17/11/2026 | 18/11/2026 | 2 | PBI-4.8, 4.16, 4.18 | Hoàn thành |
 | 2.2.3 | Làm UI quản lý xe/tài xế, UI danh sách chuyến cho tài xế | Frontend/UI | Hà Đức Duy, Nguyễn Thái Bình | 4 | 19/11/2026 | 19/11/2026 | 1 | PBI-3.3, 3.5, 4.16, 4.18 | Hoàn thành |
-| 2.2.4 | Test luồng phân công và cập nhật trạng thái | Testing | Lê Quang Lộc, Mạnh Hà Huy | 2 | 20/11/2026 | 20/11/2026 | 1 | — | Hoàn thành |
+| 2.2.4 | Test luồng phân công và cập nhật trạng thái | Testing | Lê Quang Lộc, Mạnh Hà Huy, Vũ Hoàng Dương (chia lại: xem §2.5) | 2 | 20/11/2026 | 20/11/2026 | 1 | — | Hoàn thành |
 | 2.3 | **Tích hợp & Demo Sprint 2** | Integration | Lại Quốc Minh, Đỗ Lê Hoàng | 10 | 21/11/2026 | 23/11/2026 | 3 | PBI-3.4, 3.6 → 3.11 | Hoàn thành |
 
 *Tổng Sprint 2: 40 Story Point.*
