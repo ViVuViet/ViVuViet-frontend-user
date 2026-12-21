@@ -78,10 +78,11 @@ describe("toTrip — ghi chú thanh toán theo tiền đã thu (BUG-01/FE-1)", (
     const paid = toTrip(
       makeBooking({
         status: "CONFIRMED",
+        viewStatus: "BOOKED",
         tickets: [makeTicket({ paymentCollected: true, collectedAmount: 250000 })],
       }),
     );
-    const unpaid = toTrip(makeBooking());
+    const unpaid = toTrip(makeBooking({ viewStatus: "BOOKED" }));
 
     expect(paid.canCancel).toBe(false);
     expect(unpaid.canCancel).toBe(true);
