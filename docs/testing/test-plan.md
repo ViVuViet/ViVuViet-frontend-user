@@ -10,16 +10,19 @@
   lớp API (envelope/refresh 401), component UI auth/modal/booking, luồng tích hợp MSW.
 - **Out-of-scope**: `design/` (tài liệu tĩnh), trang Next render thật (E2E),
   backend `../ViVuViet-backend`.
-- Kết quả thực thi hiện tại (`npm run test`): **77 file test / 409 case pass 100%** (0 fail, 0 `it.fails`).
+- Kết quả thực thi hiện tại sau v4 (`npm test -- --run`): **82 file test / 448 case pass 100%**
+  (0 fail, 0 skip; trước v4: 77 file / 409 case).
+- E2E Playwright: khung `e2e/` đã thêm (5 luồng, F-MISS-02) — chạy thật ở R3 nếu có BE/seed
+  (kết quả có thể `E2E_PARTIAL`, xem `e2e/README.md`).
 
 ### 1.1. Phân loại ca kiểm thử theo 3 tầng (Functional / UI / Integration)
 
 | Tầng kiểm thử | Số file | Số case | Tiêu chí phân loại |
 |---|---:|---:|---|
-| **Functional** | 38 | 220 | Logic thuần: validators, mappers (`to-ride`, `to-seat-layout`, `to-trip`), formatters, storage, Zustand stores thuần, `api/types`, pure hooks không dùng MSW |
-| **UI** | 22 | 99 | Component React thuần (`render` với RTL, không MSW): trạng thái UI, tương tác người dùng, a11y/role/keyboard (`AuthField`, `ConfirmModal`, `DatePicker`, `BookingForm`, `BookingPanel`, `TripCard`, …) |
-| **Integration** | 17 | 90 | Kiểm thử tích hợp với MSW/HTTP: Axios `interceptor` (401 refresh & retry), `auth-endpoints`, `bookings-endpoints`, `login-store`/`register-store` + API, `SessionSync`, luồng component kết nối API (`SeatMap`, `CancelModal`, `TripsPage`, `LoginForm`, `RegisterForm`, `ProfileForm`, `SearchResults`, `SiteHeader`, …) |
-| **Tổng cộng** | **77** | **409** | Pass 100% (Vitest + jsdom + RTL + MSW) |
+| **Functional** | 41 (+3) | 246 (+26) | Logic thuần: validators, mappers (`to-ride`, `to-seat-layout`, `to-trip`), formatters, storage, Zustand stores thuần (kể cả `trips-store.confirm` mock API), `api/types`, pure hooks (`use-countdown`) |
+| **UI** | 23 (+1) | 108 (+9) | Component React thuần (`render` với RTL): trạng thái UI, tương tác người dùng, a11y/role/keyboard (`TripCard` viewStatus, `AuthField`, `ConfirmModal`, …) |
+| **Integration** | 18 (+1) | 94 (+4) | Tích hợp MSW/HTTP: Axios `interceptor`, endpoints, `trips-page.expired` (MSW), luồng component kết nối API (`SeatMap`, `CancelModal`, `TripsPage`, …) |
+| **Tổng cộng** | **82** | **448** | Pass 100% (Vitest + jsdom + RTL + MSW) |
 
 ## 2. Tham chiếu
 
@@ -69,6 +72,8 @@
 | SC-10 | Ghế vừa bị người khác đặt → prune khỏi lựa chọn | CUSTOMER | P1 | Functional |
 | SC-11 | Lọc/sắp xếp kết quả tìm chuyến | Guest | P1 | Functional |
 | SC-12 | Hủy/xác nhận đơn ở "chuyến của tôi" | CUSTOMER | P1 | Functional |
+| SC-13 | Ghi chú thanh toán theo tiền đã thu thật từ API (vé hủy đã thu → chờ hoàn) — BUG-01/FE-1 | CUSTOMER | P0 | Functional |
+| SC-14 | Đơn quá hạn giữ chỗ (viewStatus EXPIRED / quá `holdExpiresAt`) → nhãn hết hạn, khóa nút, lỗi 409 hiện đúng thẻ — BUG-09/FE-3 | CUSTOMER | P0 | UI + Functional + Integration |
 
 ## 7. Functional test case (trích; đầy đủ trong `*.test.ts`)
 
@@ -88,6 +93,10 @@
 | TC-12 | `toTrip` đơn hủy | `status:'CANCELLED'` | `status:'canceled'`, có alert | to-trip.test.ts |
 | TC-13 | `filterRides` biên giờ | `timeFrom=300,timeTo=600` | gồm cả hai biên | search-filters-store.test.ts |
 | TC-14 | `loadMoreCompleted` | 12 chuyến done | tăng theo lô 5, dừng ở 12 | trips-store.test.ts |
+| TC-15 | `toTrip` đơn CANCELLED đã thu 250.000đ | `paymentCollected:true, collectedAmount:250000` | `payNote` = `"Đã thu 250.000đ · chờ hoàn"`, không "chưa thanh toán" (BUG-01/FE-1) | to-trip-payment.test.ts |
+| TC-16 | `toTrip` CONFIRMED đã thu / nhiều vé cộng dồn / null | collected 125k×2 | `"Đã thanh toán 250.000đ"`; null → trả tiền mặt | to-trip-payment.test.ts |
+| TC-17 | `useHoldCountdown` + `formatHoldCountdown` (fake timers) | còn 3s → 0 | mm:ss giảm mỗi giây, `expired=true` khi 0, dọn interval | use-countdown.test.ts |
+| TC-18 | `trips-store.confirmBooking` 409 | confirm reject + refetch EXPIRED | không optimistic CONFIRMED, `actionErrorByBookingId[id]` set, đơn thành "Hết hạn giữ chỗ"; double-submit chỉ 1 API; retry xóa lỗi | trips-store.confirm.test.ts |
 
 ## 8. UI test case
 
@@ -98,6 +107,10 @@
 | UI-03 | `ConfirmModal` | focus/loading/error | xác nhận, hủy, X, Escape, click nền | gọi callback; loading khoá hết; error `role=alert` | `role=dialog`, aria-modal, khoá scroll nền |
 | UI-04 | Form đăng nhập/đăng ký | default/loading/error | — | (E2E Playwright — §12) | 320/768/1280 |
 | UI-05 | Form đặt xe, sơ đồ ghế, kết quả tìm | — | — | (E2E Playwright — §12) | — |
+| UI-06 | `TripCard` viewStatus EXPIRED | hết hạn từ API | render | badge "Hết hạn giữ chỗ", không nút Xác nhận/Hủy vé | `statusLabel` |
+| UI-07 | `TripCard` đếm ngược giữ chỗ | HOLDING còn hạn / hết hạn theo đồng hồ | fake timers | "Giữ chỗ còn mm:ss" → "Hết hạn giữ chỗ", nút bị disabled | `role=timer` |
+| UI-08 | `TripCard` `actionError` theo thẻ | 2 thẻ, 1 thẻ lỗi | render | chỉ thẻ lỗi hiện `role=alert`; nút disabled khi `confirmingId` | — |
+| UI-09 | `TripsPage` đơn hết hạn | MSW trả EXPIRED / HOLDING quá hạn | mở tab Đã hủy / sắp tới | badge hết hạn, không nút; HOLDING quá hạn tự khóa nút | — |
 
 ## 9. Integration test case
 
@@ -126,11 +139,16 @@
 ## 11. Entry/exit criteria
 
 - **Entry**: đã cài devDeps test, `npm run lint` + `npx tsc --noEmit` xanh.
-- **Exit**: 409/409 case pass (77 file); toàn bộ `BUG-CUS-01..20` đã được xử lý và khóa hồi quy trong `BUGS.md`; không `.skip`, không `it.fails`, không nới assertion.
+- **Exit**: 448/448 case pass (82 file); toàn bộ `BUG-CUS-01..20` + `BUG-01`/`BUG-09` (review v4) đã được xử lý và khóa hồi quy trong `BUGS.md`; không `.skip`, không `it.fails`, không nới assertion.
 
 ## 12. Lệch đã biết / rủi ro còn lại
 
 - **BUG-CUS-01..20**: đã sửa và khóa bằng test hồi quy toàn bộ (xem `BUGS.md`).
-- E2E Playwright chưa chạy (chưa cài browser trong môi trường này); các UI case
-  cấp trang được liệt kê ở §8 và nên bổ sung `tests/e2e/*.spec.ts` khi có backend+seed.
+- **BUG-01 (FE-1) / BUG-09 (FE-3)** review v4: đã sửa + có test (`to-trip-payment.test.ts`,
+  `trip-card.view-status.test.tsx`, `trips-page.expired.test.tsx`, `use-countdown.test.ts`,
+  `trips-store.confirm.test.ts`, block `viewStatus` trong `to-trip.test.ts`).
+- E2E Playwright: khung 5 luồng đã tạo tại `e2e/` (`playwright.config.ts`, `fixtures.ts`,
+  `smoke-booking.spec.ts`, `smoke-admin-revenue.spec.ts`, `smoke-driver-trip.spec.ts`).
+  Chưa chạy trong môi trường R2 (không tải browser); R3 chạy thật nếu có BE + seed, nếu
+  không ghi `E2E_PARTIAL` (xem `e2e/README.md`).
 - Các hạn chế trước đây (`formatPrice(NaN)`, `goToPage`, `toSeatLayout`) đã được khắc phục ở `BUG-CUS-04..06`, `BUG-CUS-18`, `BUG-CUS-19`; các ghi nhận rủi ro thấp còn lại xem `BUGS.md`.

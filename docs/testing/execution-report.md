@@ -1,8 +1,8 @@
 # Báo Cáo Thực Thi Kiểm Thử — FE Cổng Hành khách (`ViVuViet-frontend-user`)
 
-- **Ngày thực thi:** 14/12/2026
-- **Môi trường:** Next.js 16.4.3, React 19.3.0, TypeScript 5, Vitest 3.2.7 + React Testing Library + MSW (`jsdom`, `TZ=Asia/Ho_Chi_Minh`)
-- **Lệnh kiểm chứng tự động:** `TZ=Asia/Ho_Chi_Minh npx vitest run`
+- **Ngày thực thi:** 21/12/2026 (v4 — trước đó 14/12/2026)
+- **Môi trường:** Next.js 16.4.5, React 19.3.0, TypeScript 5, Vitest 3.2.7 + React Testing Library + MSW (`jsdom`, `TZ=Asia/Ho_Chi_Minh`)
+- **Lệnh kiểm chứng tự động:** `TZ=Asia/Ho_Chi_Minh npx vitest run` (`npm test -- --run`)
 - **Cổng Production (Cloudflare Pages):** https://vivuviet-frontend-user.pages.dev/
 
 ---
@@ -11,10 +11,15 @@
 
 | Tầng kiểm thử | Số file | Tổng ca | Pass | Fail | Skipped | Tỷ lệ |
 |---|---:|---:|---:|---:|---:|---:|
-| **Functional Test** | 38 | 220 | 220 | 0 | 0 | 100% |
-| **UI Test** | 22 | 99 | 99 | 0 | 0 | 100% |
-| **Integration Test** | 17 | 90 | 90 | 0 | 0 | 100% |
-| **TỔNG CỘNG** | **77** | **409** | **409** | **0** | **0** | **100%** |
+| **Functional Test** | 41 | 246 | 246 | 0 | 0 | 100% |
+| **UI Test** | 23 | 108 | 108 | 0 | 0 | 100% |
+| **Integration Test** | 18 | 94 | 94 | 0 | 0 | 100% |
+| **TỔNG CỘNG** | **82** | **448** | **448** | **0** | **0** | **100%** |
+
+> So với baseline 14/12 (77 file / 409 ca): +5 file, +39 ca — đều từ đợt v4 review
+> (FE-P01/FE-P02): `to-trip-payment.test.ts` (9), `trip-card.view-status.test.tsx` (9),
+> `trips-page.expired.test.tsx` (3), `use-countdown.test.ts` (7), `trips-store.confirm.test.ts` (6),
+> cộng 4 case `viewStatus` thêm vào `to-trip.test.ts` (8 → 12) và 1 case trong fixtures reset.
 
 ---
 
@@ -22,11 +27,13 @@
 
 | Hạng mục | Lệnh / Phạm vi | Kết quả | Chi tiết |
 |---|---|---|---|
-| **Automated Tests (Vitest)** | `TZ=Asia/Ho_Chi_Minh npx vitest run` | **PASS** | **77/77 files** · **409/409 cases pass** (`0` fail, `0` skipped) |
-| **Route Typegen & TypeScript** | `npx next typegen && npx tsc --noEmit` | **PASS** | 0 lỗi kiểu tĩnh (exit code `0`) |
+| **Automated Tests (Vitest)** | `TZ=Asia/Ho_Chi_Minh npx vitest run` (`npm test -- --run`) | **PASS** | **82/82 files** · **448/448 cases pass** (`0` fail, `0` skipped) |
+| **Route Typegen & TypeScript** | `npx tsc --noEmit` | **PASS** | 0 lỗi kiểu tĩnh (exit code `0`) |
 | **ESLint** | `npm run lint` | **PASS** | 1 warning `@next/next/no-img-element` tại `src/components/ui/brand.tsx`, 0 errors |
-| **Production Static Build** | `npx next build --webpack` | **PASS** | Xuất sạch 11/11 static routes (`out/`) phục vụ Cloudflare Pages |
-| **Regression Coverage** | Đối chiếu [`BUGS.md`](../../BUGS.md) & [`regression-checklist.md`](./regression-checklist.md) | **PASS** | `BUG-CUS-01..20` đã sửa & khóa hồi quy 100% |
+| **Production Static Build** | `npm run build` (Next 16.4.5) | **PASS** | Xuất sạch 11/11 static routes (`out/`) phục vụ Cloudflare Pages |
+| **Dependency Audit** | `npm audit --omit=dev` | **PASS (có ghi chú)** | Trước: 2 moderate → Sau: 1 moderate (`semver` qua `sharp`), 0 high/critical — xem `docs/BUILD.md` |
+| **Regression Coverage** | Đối chiếu [`BUGS.md`](../../BUGS.md) & [`regression-checklist.md`](./regression-checklist.md) | **PASS** | `BUG-CUS-01..20` + `BUG-01`/`BUG-09` (v4) đã sửa & khóa hồi quy 100% |
+| **E2E Playwright (khung)** | `e2e/*.spec.ts` (5 luồng) | **PARTIAL** | Chưa chạy ở R2 (không tải browser); R3 chạy khi có BE+seed — `E2E_PARTIAL` nếu thiếu môi trường |
 | **Live Cloudflare Pages + Render BE** | `https://vivuviet-frontend-user.pages.dev/` ↔ `vivuviet-backend-abq6.onrender.com` | **PASS** | HTTP `200 OK`, kết nối API thực tế qua Render Swagger / CORS ổn định |
 
 ---
@@ -48,7 +55,7 @@
 | 11 | Functional | `src/app/chuyen-cua-toi/_data/__tests__/trips.test.ts` | 2 | 2 | 0 | 47 | PASS |
 | 12 | Functional | `src/app/chuyen-cua-toi/_utils/__tests__/company-initials.test.ts` | 3 | 3 | 0 | 8 | PASS |
 | 13 | Functional | `src/app/chuyen-cua-toi/_utils/__tests__/to-trip.edge.test.ts` | 6 | 6 | 0 | 13 | PASS |
-| 14 | Functional | `src/app/chuyen-cua-toi/_utils/__tests__/to-trip.test.ts` | 8 | 8 | 0 | 17 | PASS |
+| 14 | Functional | `src/app/chuyen-cua-toi/_utils/__tests__/to-trip.test.ts` | 12 | 12 | 0 | — | PASS |
 | 15 | Functional | `src/app/dang-ky/_utils/__tests__/register-validators.test.ts` | 10 | 10 | 0 | 41 | PASS |
 | 16 | Functional | `src/app/dang-nhap/_utils/__tests__/next-path.test.ts` | 4 | 4 | 0 | 31 | PASS |
 | 17 | Functional | `src/app/dat-cho-thanh-cong/_utils/__tests__/format.test.ts` | 3 | 3 | 0 | 48 | PASS |
@@ -112,6 +119,11 @@
 | 75 | Integration | `src/components/ui/__tests__/site-header.test.tsx` | 5 | 5 | 0 | 1178 | PASS |
 | 76 | Integration | `src/global-states/__tests__/login-store.test.ts` | 6 | 6 | 0 | 1634 | PASS |
 | 77 | Integration | `src/global-states/__tests__/register-store.test.ts` | 7 | 7 | 0 | 3048 | PASS |
+| 78 | Functional | `src/app/chuyen-cua-toi/_utils/__tests__/to-trip-payment.test.ts` (v4 — FE-P01) | 9 | 9 | 0 | — | PASS |
+| 79 | UI | `src/app/chuyen-cua-toi/_components/__tests__/trip-card.view-status.test.tsx` (v4 — FE-P02) | 9 | 9 | 0 | — | PASS |
+| 80 | Integration | `src/app/chuyen-cua-toi/__tests__/trips-page.expired.test.tsx` (v4 — FE-P02) | 3 | 3 | 0 | — | PASS |
+| 81 | Functional | `src/app/chuyen-cua-toi/_hooks/__tests__/use-countdown.test.ts` (v4 — FE-P02) | 7 | 7 | 0 | — | PASS |
+| 82 | Functional | `src/global-states/__tests__/trips-store.confirm.test.ts` (v4 — FE-P02) | 6 | 6 | 0 | — | PASS |
 
 ---
 

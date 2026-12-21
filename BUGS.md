@@ -1,9 +1,39 @@
 # Bug report — Vi Vu Việt (ViVuViet-frontend-user) — Cổng hành khách (client)
 
 Cập nhật sau đợt **fix toàn bộ bug + rà soát chéo toàn bộ mã nguồn (code audit) + bổ sung test hồi
-quy**. Baseline hiện tại: `npm run test` → **77 file / 409 case pass**
-(trước đợt này: 72 file / 371 case), `npx tsc --noEmit` sạch, `npm run lint` chỉ
-còn 1 warning `<img>` có sẵn (`src/components/ui/brand.tsx`).
+quy** và đợt **v4 review (21/12/2026): fix BUG-01/BUG-09, nâng Next 16.4.5**.
+Baseline hiện tại: `npm run test` → **82 file / 448 case pass**
+(trước v4: 77 file / 409 case), `npx tsc --noEmit` sạch, `npm run lint` 0 error
+(chỉ còn 1 warning `<img>` có sẵn `src/components/ui/brand.tsx`), `npm run build` xanh
+(Next 16.4.5).
+
+### Bug review v4 (đã FIXED, có test hồi quy)
+
+- **BUG-01 (FE-1) — FIXED — Vé hủy sau khi thu tiền vẫn hiển thị "chưa thanh toán".**
+  - Fix: `toTrip` đọc `viewStatus` + tiền đã thu thật từ `tickets[].collectedAmount` /
+    `paymentCollected` (API trả thu tiền theo vé); CANCELLED + collected > 0 →
+    `"Đã thu … · chờ hoàn"`, CONFIRMED + collected → `"Đã thanh toán …"`,
+    ẩn nút Hủy vé khi đơn đã thu tiền (`canCancel=false`) —
+    `src/app/chuyen-cua-toi/_utils/to-trip.ts`, `src/api/booking/api/types.ts`.
+  - Test: `chuyen-cua-toi/_utils/__tests__/to-trip-payment.test.ts` (FE-P01, 9 case),
+    `chuyen-cua-toi/_components/__tests__/trip-card.view-status.test.tsx`.
+- **BUG-09 (FE-3) — FIXED — Đơn quá hạn giữ chỗ vẫn "Chờ xác nhận", không báo lỗi xác nhận.**
+  - Fix: ưu tiên `viewStatus` do BE suy ra; đơn EXPIRED hiện nhãn **"Hết hạn giữ chỗ"**
+    và không có nút xác nhận/hủy; hook đếm ngược `useHoldCountdown` tự vô hiệu nút khi
+    hết hạn trên client; `trips-store` thêm `actionErrorByBookingId` hiện lỗi xác nhận
+    đúng thẻ (`role="alert"`), không optimistic CONFIRMED khi API lỗi, refetch danh sách
+    khi 409, chặn double-submit bằng `confirmingId`, xóa lỗi khi bấm lại —
+    `chuyen-cua-toi/_hooks/use-hold-countdown.ts`, `chuyen-cua-toi/_components/trip-card.tsx`,
+    `global-states/trips-store.ts`.
+  - Test: `chuyen-cua-toi/_components/__tests__/trip-card.view-status.test.tsx`,
+    `chuyen-cua-toi/__tests__/trips-page.expired.test.tsx`,
+    `chuyen-cua-toi/_hooks/__tests__/use-countdown.test.ts`,
+    `global-states/__tests__/trips-store.confirm.test.ts`,
+    `chuyen-cua-toi/_utils/__tests__/to-trip.test.ts` (block `viewStatus`),
+    E2E khung: `e2e/smoke-booking.spec.ts`.
+- **F-17/F-40 — FIXED — Next 16.4.3 → 16.4.5 (`npm audit --omit=dev`: 2 → 1 moderate,
+  0 high/critical); bỏ `collectedBy` khỏi type vé vì response khách không trả; thêm
+  security headers cơ bản (`next.config.ts`, xem `docs/BUILD.md`).**
 
 ## Trạng thái các bug
 
