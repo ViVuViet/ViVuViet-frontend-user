@@ -32,4 +32,4 @@ Bộ tài liệu đặc tả kỹ thuật cho **Cổng Hành Khách (`ViVuViet-f
 
 | Mã | Tài liệu đặc tả | Phạm vi | Trọng tâm |
 |---|---|---|---|
-| **Feature 05** (`3.3`) | [feature-05-ux-hardening-testing-release.md](sprint-3/feature-05-ux-hardening-testing-release.md) | Toàn bộ 8 trang + `src/**/__tests__/` | Rà soát rò rỉ PII khi logout (`BUG-CUS-09..20`), cô lập `QueryClient` cache, **82 file / 448 Vitest cases** pass 100%, chuẩn hóa build/deploy Next.js 16 |
+| **Feature 05** (`3.3`) | [feature-05-ux-hardening-testing-release.md](sprint-3/feature-05-ux-hardening-testing-release.md) | Toàn bộ 8 trang + `src/**/__tests__/` | Rà soát rò rỉ PII khi logout (`BUG-CUS-09..20`), cô lập `QueryClient` cache, **82 file / 449 Vitest cases** pass 100%, chuẩn hóa build/deploy Next.js 16 |

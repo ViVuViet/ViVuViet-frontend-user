@@ -1,6 +1,6 @@
 # Regression Checklist (Chốt trước Release v1.0) — FE Cổng Hành khách (`ViVuViet-frontend-user`)
 
-- **Ngày kiểm chứng:** 14/12/2026
+- **Ngày kiểm chứng:** 21/12/2026 (cập nhật V4; mốc trước đó: 14/12/2026)
 - **Phạm vi:** 8 màn hình (`/(home)`, `/ket-qua-tim-chuyen`, `/chi-tiet-chuyen`, `/dat-cho-thanh-cong`, `/chuyen-cua-toi`, `/dang-nhap`, `/dang-ky`, `/ho-so`) & toàn bộ `src/`
 - **Cổng Production (Cloudflare Pages):** https://vivuviet-frontend-user.pages.dev/
 
@@ -8,7 +8,7 @@
 
 ## 1. Cổng kiểm tra Regression trước Release
 
-- [x] **Vitest Suite:** `TZ=Asia/Ho_Chi_Minh npx vitest run` (`npm test -- --run`) chạy sạch **82/82 files · 448/448 cases pass (0 fail, 0 `.skip`, 0 `it.fails`)** theo báo cáo [`execution-report.md`](./execution-report.md).
+- [x] **Vitest Suite:** `TZ=Asia/Ho_Chi_Minh npx vitest run` (`npm test -- --run`) chạy sạch **82/82 files · 449/449 cases pass (0 fail, 0 `.skip`, 0 `it.fails`)** theo báo cáo [`execution-report.md`](./execution-report.md).
 - [x] **Static Analysis & TypeScript:** `npx next typegen && npx tsc --noEmit` đạt `0` lỗi kiểu tĩnh; `npm run lint` đạt `0` errors (1 warning `@next/next/no-img-element` tại `src/components/ui/brand.tsx`).
 - [x] **Production Static Export Build:** `npx next build --webpack` xuất sạch thư mục tĩnh `out/` (`11/11` routes) phục vụ Cloudflare Pages ([`docs/BUILD.md`](../BUILD.md)).
 - [x] **Auth, Session & PII Isolation:** Guard `RequireAuth` bảo vệ `/chuyen-cua-toi`, `/ho-so`, `/dat-cho-thanh-cong`; đăng xuất hoặc 401 xóa sạch token, `profile-store`, `trips-store`, `savedContact` và `QueryClient` cache; `readNextPath` chặn open-redirect (`//`, `/\`, ký tự điều khiển).

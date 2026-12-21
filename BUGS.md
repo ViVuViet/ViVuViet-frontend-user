@@ -2,7 +2,7 @@
 
 Cập nhật sau đợt **fix toàn bộ bug + rà soát chéo toàn bộ mã nguồn (code audit) + bổ sung test hồi
 quy** và đợt **v4 review (21/12/2026): fix BUG-01/BUG-09, nâng Next 16.4.5**.
-Baseline hiện tại: `npm run test` → **82 file / 448 case pass**
+Baseline hiện tại: `npm run test` → **82 file / 449 case pass**
 (mốc 14/12/2026: 77 file / 409 case), `npx tsc --noEmit` sạch, `npm run lint` 0 error
 (chỉ còn 1 warning `<img>` có sẵn `src/components/ui/brand.tsx`), `npm run build` xanh
 (Next 16.4.5).

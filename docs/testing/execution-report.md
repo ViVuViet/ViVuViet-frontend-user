@@ -11,12 +11,12 @@
 
 | Tầng kiểm thử | Số file | Tổng ca | Pass | Fail | Skipped | Tỷ lệ |
 |---|---:|---:|---:|---:|---:|---:|
-| **Functional Test** | 41 | 247 | 247 | 0 | 0 | 100% |
+| **Functional Test** | 41 | 248 | 248 | 0 | 0 | 100% |
 | **UI Test** | 23 | 108 | 108 | 0 | 0 | 100% |
 | **Integration Test** | 18 | 93 | 93 | 0 | 0 | 100% |
-| **TỔNG CỘNG** | **82** | **448** | **448** | **0** | **0** | **100%** |
+| **TỔNG CỘNG** | **82** | **449** | **449** | **0** | **0** | **100%** |
 
-> So với mốc 14/12/2026 (77 file / 409 ca): +5 file, +39 ca — thuộc đợt rà soát V4: `to-trip-payment.test.ts` (9), `trip-card.view-status.test.tsx` (9), `trips-page.expired.test.tsx` (3), `use-countdown.test.ts` (8), `trips-store.confirm.test.ts` (6), cùng 4 case `viewStatus` bổ sung vào `to-trip.test.ts` (8 → 12).
+> So với mốc 14/12/2026 (77 file / 409 ca): +5 file, +40 ca — thuộc đợt rà soát V4: `to-trip-payment.test.ts` (9), `trip-card.view-status.test.tsx` (9), `trips-page.expired.test.tsx` (3), `use-countdown.test.ts` (8), `trips-store.confirm.test.ts` (6), cùng 5 case `viewStatus`/hủy vé bổ sung vào `to-trip.test.ts` (8 → 13).
 
 ---
 
@@ -24,7 +24,7 @@
 
 | Hạng mục | Lệnh / Phạm vi | Kết quả | Chi tiết |
 |---|---|---|---|
-| **Automated Tests (Vitest)** | `TZ=Asia/Ho_Chi_Minh npx vitest run` (`npm test -- --run`) | **PASS** | **82/82 files** · **448/448 cases pass** (`0` fail, `0` skipped) |
+| **Automated Tests (Vitest)** | `TZ=Asia/Ho_Chi_Minh npx vitest run` (`npm test -- --run`) | **PASS** | **82/82 files** · **449/449 cases pass** (`0` fail, `0` skipped) |
 | **Route Typegen & TypeScript** | `npx tsc --noEmit` | **PASS** | 0 lỗi kiểu tĩnh (exit code `0`) |
 | **ESLint** | `npm run lint` | **PASS** | 1 warning `@next/next/no-img-element` tại `src/components/ui/brand.tsx`, 0 errors |
 | **Production Static Build** | `npm run build` (Next 16.4.5) | **PASS** | Xuất sạch 11/11 static routes (`out/`) phục vụ Cloudflare Pages |
@@ -35,7 +35,7 @@
 
 ---
 
-## 3. Chi tiết thực thi từng file kiểm thử (82 files / 448 cases)
+## 3. Chi tiết thực thi từng file kiểm thử (82 files / 449 cases)
 
 | # | Tầng | File kiểm thử | Số ca | Pass | Fail | Thời gian (ms) | Trạng thái |
 |---|---|---|---:|---:|---:|---:|---|
@@ -52,7 +52,7 @@
 | 11 | Functional | `src/app/chuyen-cua-toi/_data/__tests__/trips.test.ts` | 2 | 2 | 0 | 47 | PASS |
 | 12 | Functional | `src/app/chuyen-cua-toi/_utils/__tests__/company-initials.test.ts` | 3 | 3 | 0 | 8 | PASS |
 | 13 | Functional | `src/app/chuyen-cua-toi/_utils/__tests__/to-trip.edge.test.ts` | 6 | 6 | 0 | 13 | PASS |
-| 14 | Functional | `src/app/chuyen-cua-toi/_utils/__tests__/to-trip.test.ts` | 12 | 12 | 0 | 19 | PASS |
+| 14 | Functional | `src/app/chuyen-cua-toi/_utils/__tests__/to-trip.test.ts` | 13 | 13 | 0 | 22 | PASS |
 | 15 | Functional | `src/app/dang-ky/_utils/__tests__/register-validators.test.ts` | 10 | 10 | 0 | 41 | PASS |
 | 16 | Functional | `src/app/dang-nhap/_utils/__tests__/next-path.test.ts` | 4 | 4 | 0 | 31 | PASS |
 | 17 | Functional | `src/app/dat-cho-thanh-cong/_utils/__tests__/format.test.ts` | 3 | 3 | 0 | 48 | PASS |

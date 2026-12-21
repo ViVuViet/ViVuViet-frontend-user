@@ -10,7 +10,7 @@
 
 | Kiểm tra | Lệnh thực thi | Kết quả | Chi tiết |
 |---|---|---|---|
-| **Automated Tests (Vitest + RTL + MSW)** | `TZ=Asia/Ho_Chi_Minh npx vitest run` | **PASS (100%)** | **82/82 files** · **448/448 cases passed** (`0` fail, `0` skipped) |
+| **Automated Tests (Vitest + RTL + MSW)** | `TZ=Asia/Ho_Chi_Minh npx vitest run` | **PASS (100%)** | **82/82 files** · **449/449 cases passed** (`0` fail, `0` skipped) |
 | **Route Typegen + TypeScript** | `npx next typegen && npx tsc --noEmit` | **PASS** | `0` lỗi kiểu tĩnh (exit code `0`) |
 | **ESLint** | `npm run lint` | **PASS** | `0` errors (`eslint` exit code `0`) |
 | **Production Static Build** | `npm run build` | **PASS** | Next.js 16.4.5 xuất sạch `11/11` static routes (`out/`) |
@@ -27,10 +27,10 @@ Số liệu đối chiếu khớp 100% với [`docs/testing/test-plan.md`](./tes
 
 | Tầng kiểm thử | Số file | Số case | Phạm vi bao phủ |
 |---|---:|---:|---|
-| **Functional Test** | 41 | 247 | Logic thuần, validators, formatters, mappers, Zustand stores, `api/types`, pure hooks (không MSW) |
+| **Functional Test** | 41 | 248 | Logic thuần, validators, formatters, mappers, Zustand stores, `api/types`, pure hooks (không MSW) |
 | **UI Test** | 23 | 108 | Component React thuần (`render` với React Testing Library, không MSW) |
 | **Integration Test** | 18 | 93 | Tích hợp MSW/HTTP, Axios interceptors (`401` refresh & retry), session/auth hooks và component kết nối API |
-| **Tổng cộng** | **82** | **448** | **100% Pass (0 fail, 0 skip)** |
+| **Tổng cộng** | **82** | **449** | **100% Pass (0 fail, 0 skip)** |
 
 ---
 
@@ -61,7 +61,7 @@ $ npm run lint
 ✖ 1 problem (0 errors, 1 warning)
 ```
 
-### 3.3. Kết quả `TZ=Asia/Ho_Chi_Minh npx vitest run` (82 files / 448 cases)
+### 3.3. Kết quả `TZ=Asia/Ho_Chi_Minh npx vitest run` (82 files / 449 cases)
 
 ```text
 $ TZ=Asia/Ho_Chi_Minh npx vitest run
@@ -172,7 +172,7 @@ $ TZ=Asia/Ho_Chi_Minh npx vitest run
  ✓ src/global-states/__tests__/booking-form-store.test.ts (8 tests) 38ms
  ✓ src/app/(home)/_utils/__tests__/validators.test.ts (9 tests) 30ms
  ✓ src/global-states/__tests__/booking-detail-store.edge.test.ts (8 tests) 55ms
- ✓ src/app/chuyen-cua-toi/_utils/__tests__/to-trip.test.ts (12 tests) 19ms
+ ✓ src/app/chuyen-cua-toi/_utils/__tests__/to-trip.test.ts (13 tests) 22ms
  ✓ src/global-states/__tests__/session-store.test.ts (9 tests) 25ms
  ✓ src/config/storage/__tests__/storage.test.ts (7 tests) 23ms
  ✓ src/app/ket-qua-tim-chuyen/_utils/__tests__/search-params.edge.test.ts (6 tests) 22ms
@@ -194,7 +194,7 @@ $ TZ=Asia/Ho_Chi_Minh npx vitest run
  ✓ src/app/chuyen-cua-toi/_hooks/__tests__/use-countdown.test.ts (8 tests) 88ms
  ✓ src/global-states/__tests__/trips-store.confirm.test.ts (6 tests) 18ms
  Test Files  82 passed (82)
-      Tests  448 passed (448)
+      Tests  449 passed (449)
 ```
 
 ---
@@ -214,7 +214,7 @@ Chạy trên các nhánh đã hợp nhất (`--no-ff`) vào `main`:
 
 | Kiểm tra | Lệnh | Kết quả |
 |---|---|---|
-| Unit/Integration/UI | `TZ=Asia/Ho_Chi_Minh npx vitest run` | **PASS** — `82/82` files · `448/448` cases (`0` fail, `0` skip) |
+| Unit/Integration/UI | `TZ=Asia/Ho_Chi_Minh npx vitest run` | **PASS** — `82/82` files · `449/449` cases (`0` fail, `0` skip) |
 | TypeScript | `npx tsc --noEmit` | **PASS** — `0` lỗi (kể cả `e2e/*.ts`) |
 | ESLint | `npm run lint` | **PASS** — `0` error, `1` warning có sẵn (`brand.tsx`) |
 | Build | `npm run build` (Next 16.4.5) | **PASS** — `11/11` static routes (`out/`) |
@@ -225,11 +225,11 @@ Chạy trên các nhánh đã hợp nhất (`--no-ff`) vào `main`:
 
 ```text
  ✓ src/app/chuyen-cua-toi/_utils/__tests__/to-trip-payment.test.ts (9 tests)
- ✓ src/app/chuyen-cua-toi/_utils/__tests__/to-trip.test.ts (12 tests — thêm 4 case viewStatus)
+ ✓ src/app/chuyen-cua-toi/_utils/__tests__/to-trip.test.ts (13 tests — thêm 5 case viewStatus/cancel)
  ✓ src/app/chuyen-cua-toi/_components/__tests__/trip-card.view-status.test.tsx (9 tests)
  ✓ src/app/chuyen-cua-toi/__tests__/trips-page.expired.test.tsx (3 tests)
  ✓ src/app/chuyen-cua-toi/_hooks/__tests__/use-countdown.test.ts (8 tests)
  ✓ src/global-states/__tests__/trips-store.confirm.test.ts (6 tests)
  Test Files  82 passed (82)
-      Tests  448 passed (448)
+      Tests  449 passed (449)
 ```
