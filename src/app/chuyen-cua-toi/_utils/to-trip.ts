@@ -1,8 +1,10 @@
 import type {
   BookingResponse,
   BookingStatus,
+  BookingViewStatus,
 } from "@/api/booking/api/types";
 import type { Trip, TripStatus } from "../_data/trips";
+import { formatTripPrice } from "../_data/trips";
 
 /* Giờ:phút từ mốc thời gian ISO */
 function clock(isoDate: string): string {
@@ -40,13 +42,33 @@ function dayLabel(isoDate: string): string {
   return `${weekdays[date.getDay()]}, ${day}/${month}/${date.getFullYear()}`;
 }
 
-/* Suy ra trạng thái hiển thị từ trạng thái đơn + trạng thái chuyến */
+/* Trạng thái hiển thị: ưu tiên viewStatus do backend suy ra, fallback status */
+function viewOf(booking: BookingResponse): BookingViewStatus | BookingStatus {
+  return booking.viewStatus ?? booking.status;
+}
+
+/* Tổng tiền tài xế đã thu trên các vé của đơn (API trả thu tiền theo vé) */
+function collectedTotal(booking: BookingResponse): number {
+  return booking.tickets.reduce(
+    (sum, ticket) => sum + Number(ticket.collectedAmount ?? 0),
+    0,
+  );
+}
+
+/* true khi có vé đã được tài xế xác nhận thu tiền */
+function hasCollected(booking: BookingResponse): boolean {
+  return booking.tickets.some((ticket) => ticket.paymentCollected === true);
+}
+
+/* Suy ra trạng thái hiển thị từ viewStatus + trạng thái chuyến */
 function tripStatus(booking: BookingResponse): TripStatus {
-  const bookingStatus: BookingStatus = booking.status;
-  if (bookingStatus === "CANCELLED" || bookingStatus === "EXPIRED") {
+  const view = viewOf(booking);
+  if (view === "CANCELLED" || view === "EXPIRED") {
     return "canceled";
   }
-  if (bookingStatus === "HOLDING") return "pending";
+  if (view === "HOLDING") return "pending";
+  if (view === "PICKED_UP" || view === "NO_SHOW") return "ongoing";
+  if (view === "COMPLETED") return "done";
 
   switch (booking.trip.status) {
     case "IN_PROGRESS":
@@ -61,7 +83,24 @@ function tripStatus(booking: BookingResponse): TripStatus {
   }
 }
 
-function payNote(status: TripStatus): string {
+/*
+ * Ghi chú thanh toán đọc từ dữ liệu thu tiền thật của API:
+ * - đơn hủy mà đã thu tiền → "Đã thu … · chờ hoàn" (BUG-01/FE-1);
+ * - đơn đã xác nhận mà đã thu tiền → "Đã thanh toán …";
+ * - còn lại giữ ghi chú cũ theo trạng thái hiển thị.
+ */
+function payNote(
+  view: BookingViewStatus | BookingStatus,
+  collected: number,
+  status: TripStatus,
+): string {
+  if (view === "EXPIRED") return "chưa thanh toán";
+  if (view === "CANCELLED") {
+    return collected > 0
+      ? `Đã thu ${formatTripPrice(collected)} · chờ hoàn`
+      : "đã hủy · chưa thanh toán";
+  }
+  if (collected > 0) return `Đã thanh toán ${formatTripPrice(collected)}`;
   if (status === "canceled") return "đã hủy · chưa thanh toán";
   if (status === "done") return "đã thanh toán tiền mặt";
   return "trả tiền mặt";
@@ -70,6 +109,8 @@ function payNote(status: TripStatus): string {
 /* Chuyển một đặt vé từ API thành dữ liệu thẻ hiển thị */
 export function toTrip(booking: BookingResponse): Trip {
   const { trip } = booking;
+  const view = viewOf(booking);
+  const collected = collectedTotal(booking);
   const status = tripStatus(booking);
   const seatCodes = booking.tickets.map((ticket) => ticket.seatCode);
   const firstTicket = booking.tickets[0];
@@ -87,7 +128,13 @@ export function toTrip(booking: BookingResponse): Trip {
     company: trip.companyName,
     price: booking.quotedTotalAmount,
     seats: seatCodes.length ? `Ghế ${seatCodes.join(", ")}` : "Chưa có ghế",
-    payNote: payNote(status),
+    payNote: payNote(view, collected, status),
+    canCancel:
+      (view === "HOLDING" || view === "CONFIRMED") &&
+      collected === 0 &&
+      !hasCollected(booking),
+    holdExpiresAt: booking.holdExpiresAt,
+    statusLabel: view === "EXPIRED" ? "Hết hạn giữ chỗ" : undefined,
     alert:
       status === "canceled"
         ? {

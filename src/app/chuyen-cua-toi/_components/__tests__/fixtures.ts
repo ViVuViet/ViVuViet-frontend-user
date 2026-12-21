@@ -35,5 +35,6 @@ export function resetTripsStore(): void {
     cancelProcessing: false,
     confirmingId: null,
     actionError: null,
+    actionErrorByBookingId: {},
   });
 }

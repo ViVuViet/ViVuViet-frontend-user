@@ -5,6 +5,21 @@ import type { TripStatus } from "@/api/trip/api/types";
 /* Trạng thái một đơn đặt vé. */
 export type BookingStatus = "HOLDING" | "CONFIRMED" | "CANCELLED" | "EXPIRED";
 
+/*
+ * Trạng thái hiển thị của đơn do backend tự suy (đối chiếu
+ * `BookingViewStatus`): trạng thái nghiệp vụ sau khi xét thời gian giữ
+ * chỗ, trạng thái chuyến và trạng thái đón/trả hành khách. Ưu tiên đọc
+ * trường này trước `status` khi hiển thị.
+ */
+export type BookingViewStatus =
+  | "BOOKED"
+  | "PICKED_UP"
+  | "COMPLETED"
+  | "NO_SHOW"
+  | "CANCELLED"
+  | "HOLDING"
+  | "EXPIRED";
+
 /* Trạng thái một vé trong đơn. */
 export type TicketStatus = "HOLDING" | "CONFIRMED" | "CANCELLED" | "EXPIRED";
 
@@ -64,11 +79,15 @@ export type BookingResponse = {
   contactPhone: string;
   contactEmail: string;
   status: BookingStatus;
+  /* Trạng thái hiển thị do backend suy ra; null khi API không trả. */
+  viewStatus: BookingViewStatus | null;
   holdExpiresAt: string | null;
   quotedTotalAmount: number;
   currency: string;
   confirmedAt: string | null;
   cancelledAt: string | null;
+  /* Lý do hủy do khách/công ty nhập (chỉ có khi đơn đã hủy). */
+  cancellationReason: string | null;
   createdAt: string;
   updatedAt: string;
   tickets: TicketResponse[];

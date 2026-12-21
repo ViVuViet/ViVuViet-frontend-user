@@ -25,6 +25,8 @@ type TripsState = {
   confirmingId: string | null;
   /* Thông báo lỗi của thao tác hủy/xác nhận */
   actionError: string | null;
+  /* Lỗi thao tác theo từng thẻ (BUG-09/FE-3): xác nhận lỗi 409 hiện đúng thẻ */
+  actionErrorByBookingId: Record<string, string | null>;
   loadBookings: () => Promise<void>;
   setTab: (tab: TripTab) => void;
   setSearch: (value: string) => void;
@@ -63,6 +65,7 @@ export const useTripsStore = create<TripsState>()((set, get) => ({
   cancelProcessing: false,
   confirmingId: null,
   actionError: null,
+  actionErrorByBookingId: {},
 
   /*
    * Tải danh sách đặt vé của khách hàng qua endpoint `GET /me/bookings`,
@@ -78,6 +81,7 @@ export const useTripsStore = create<TripsState>()((set, get) => ({
         trips: bookings.map(toTrip),
         status: "ready",
         completedVisible: COMPLETED_PAGE_SIZE,
+        actionErrorByBookingId: {},
       });
     } catch {
       set({ status: "error" });
@@ -142,7 +146,15 @@ export const useTripsStore = create<TripsState>()((set, get) => ({
 
   confirmBooking: async (tripId) => {
     if (get().confirmingId) return;
-    set({ confirmingId: tripId, actionError: null });
+    /* Xoá lỗi cũ của thẻ khi người dùng bấm xác nhận lại (BUG-09/FE-3). */
+    set({
+      confirmingId: tripId,
+      actionError: null,
+      actionErrorByBookingId: {
+        ...get().actionErrorByBookingId,
+        [tripId]: null,
+      },
+    });
     try {
       const booking = await confirmBookingAPI(tripId);
       set((state) => ({
@@ -150,7 +162,26 @@ export const useTripsStore = create<TripsState>()((set, get) => ({
         trips: replaceTrip(state.trips, toTrip(booking)),
       }));
     } catch (error) {
-      set({ confirmingId: null, actionError: errorMessage(error) });
+      const message = errorMessage(error);
+      /*
+       * Không optimistic chuyển đơn sang CONFIRMED khi API lỗi: giữ nguyên
+       * trạng thái thẻ, ghi lỗi theo thẻ rồi tải lại danh sách để đồng bộ
+       * trạng thái thật từ server (đơn có thể đã hết hạn giữ chỗ → EXPIRED).
+       */
+      set({
+        confirmingId: null,
+        actionError: message,
+        actionErrorByBookingId: {
+          ...get().actionErrorByBookingId,
+          [tripId]: message,
+        },
+      });
+      try {
+        const bookings = await getAllMyBookingsAPI();
+        set({ trips: bookings.map(toTrip) });
+      } catch {
+        /* Giữ nguyên danh sách hiện tại nếu tải lại lỗi */
+      }
     }
   },
 
@@ -171,6 +202,7 @@ export const useTripsStore = create<TripsState>()((set, get) => ({
       cancelProcessing: false,
       confirmingId: null,
       actionError: null,
+      actionErrorByBookingId: {},
     });
   },
 }));

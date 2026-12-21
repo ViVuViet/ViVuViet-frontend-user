@@ -107,3 +107,42 @@ describe("companyInitials", () => {
     expect(companyInitials("  ")).toBe("VV");
   });
 });
+
+/* FE-P01 — viewStatus do backend suy ra phải ưu tiên hơn status thô (BUG-09/FE-3). */
+describe("toTrip — ưu tiên viewStatus từ API", () => {
+  it("viewStatus EXPIRED thắng status HOLDING: thẻ hết hạn, không phải 'chờ xác nhận'", () => {
+    const trip = toTrip(
+      makeBooking({ status: "HOLDING", viewStatus: "EXPIRED" }),
+    );
+
+    expect(trip.status).toBe("canceled");
+    expect(trip.statusLabel).toBe("Hết hạn giữ chỗ");
+  });
+
+  it("viewStatus CONFIRMED thắng status CANCELLED khi API khẳng định còn hiệu lực", () => {
+    const trip = toTrip(
+      makeBooking({ status: "CANCELLED", viewStatus: "CONFIRMED" }),
+    );
+
+    expect(trip.status).toBe("confirmed");
+    expect(trip.statusLabel).toBeUndefined();
+  });
+
+  it("viewStatus PICKED_UP → đang di chuyển; COMPLETED → hoàn thành; BOOKED → đã xác nhận", () => {
+    expect(toTrip(makeBooking({ viewStatus: "PICKED_UP" })).status).toBe(
+      "ongoing",
+    );
+    expect(toTrip(makeBooking({ viewStatus: "COMPLETED" })).status).toBe(
+      "done",
+    );
+    expect(toTrip(makeBooking({ viewStatus: "BOOKED" })).status).toBe(
+      "confirmed",
+    );
+  });
+
+  it("viewStatus null fallback về status như trước", () => {
+    expect(toTrip(makeBooking({ status: "HOLDING", viewStatus: null })).status).toBe(
+      "pending",
+    );
+  });
+});
