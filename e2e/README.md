@@ -14,7 +14,17 @@ biến môi trường `E2E_*` — không có secret nào được hardcode trong
 | `E2E_ADMIN_BASE_URL` | FE-Admin (URL tuyệt đối, dùng trong `smoke-admin-revenue.spec.ts`) |
 | `E2E_DRIVER_BASE_URL` | FE-Driver (URL tuyệt đối, dùng trong `smoke-driver-trip.spec.ts`) |
 | `E2E_WEB_SERVER=1` | Bật `webServer` chạy `npm run start` cục bộ (chỉ dùng khi chạy local với app đã build) |
-| `E2E_ORIGIN` / `E2E_DESTINATION` | (Tuỳ chọn) tuyến tìm chuyến trong luồng 1, mặc định "Hà Nội" → "Vinh" |
+| `E2E_ORIGIN` / `E2E_DESTINATION` | (Tuỳ chọn) tuyến tìm chuyến trong luồng 1, mặc định "Hà Nội" → "Hải Phòng" (phải là địa điểm có trong danh mục `/areas` và có chuyến SCHEDULED/OPEN của ngày đi) |
+| `E2E_API_BASE_URL` | (Tuỳ chọn) URL BE API cho bước chuẩn bị fixture chuyến mở bán của luồng 1, mặc định `http://localhost:8080` |
+
+Luồng 1 tự chuẩn bị fixture chuyến cho ngày mai (`ensureBookableTripFixture`):
+seed demo tính chuyến theo ngày seed (`now.plusDays(1)`), nên khi chạy E2E sau
+vài ngày seed sẽ không còn chuyến `SCHEDULED/OPEN` cho ngày mai. Helper kiểm tra
+API công khai `/trips` trước; nếu trống mới dùng API quản trị thật (đăng nhập
+admin → tạo chuyến nháp → phân công xe/tài xế → mở bán) để tạo một chuyến có
+thật trong DB. Khi chạy cần có `E2E_ADMIN_EMAIL/PASSWORD` và BE đang chạy.
+Luồng 2 cần seed có đơn `CANCELLED` đã thu tiền của khách demo; thiếu fixture thì
+test tự skip kèm lý do trong annotation, không giả lập dữ liệu.
 
 Ví dụ file `.env.e2e` (không commit):
 

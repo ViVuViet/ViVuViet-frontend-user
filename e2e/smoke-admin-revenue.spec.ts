@@ -10,6 +10,17 @@ import { missingEnvHint, roleEnv, roleUrl } from "./fixtures";
 
 const ADMIN_ENV = roleEnv("admin");
 
+type RevenueOverviewEnvelope = {
+  wsResponse?: {
+    report?: {
+      analytics?: {
+        collectedRevenue?: number;
+        collectedTickets?: number;
+      };
+    };
+  };
+};
+
 test.describe.configure({ mode: "serial" });
 
 test.describe("Luồng 3 — admin doanh thu", () => {
@@ -18,23 +29,60 @@ test.describe("Luồng 3 — admin doanh thu", () => {
   test("đăng nhập admin → trang doanh thu hiển thị thẻ thực thu", async ({
     page,
   }) => {
-    await page.goto(roleUrl("admin", "/dang-nhap"));
+    /* FE-Admin đặt màn đăng nhập ở route gốc "/", đăng nhập xong về /tong-quan. */
+    await page.goto(roleUrl("admin", "/"));
     await page.getByLabel("Số điện thoại hoặc email").fill(ADMIN_ENV!.email);
-    await page.getByLabel("Mật khẩu").fill(ADMIN_ENV!.password);
-    await page.getByRole("button", { name: "Đăng nhập" }).click();
+    await page.getByLabel("Mật khẩu", { exact: true }).fill(ADMIN_ENV!.password);
+    await Promise.all([
+      page.waitForResponse(
+        (r) => r.url().includes("/auth/login") && r.ok(),
+        { timeout: 15_000 },
+      ),
+      page.getByRole("button", { name: "Đăng nhập" }).click(),
+    ]);
+    await page.waitForURL(/\/tong-quan/, { timeout: 15_000 });
 
+    /* Bắt response báo cáo doanh thu để đối chiếu thẻ với analytics thật của API. */
+    const overviewResponse = page.waitForResponse(
+      (r) => r.url().includes("/reports/revenue/overview") && r.ok(),
+      { timeout: 20_000 },
+    );
     await page.goto(roleUrl("admin", "/doanh-thu"));
 
-    await expect(
-      page.getByText(/Doanh thu thực thu/).first(),
-    ).toBeVisible();
-    await expect(page.getByText(/Vé đã thu/).first()).toBeVisible();
+    const body = (await (await overviewResponse).json()) as RevenueOverviewEnvelope;
+    const analytics = body.wsResponse?.report?.analytics;
+    const collectedRevenue = analytics?.collectedRevenue;
+    const collectedTickets = analytics?.collectedTickets;
+    expect(collectedRevenue).toEqual(expect.any(Number));
+    expect(collectedTickets).toEqual(expect.any(Number));
 
-    /* Giá trị trên thẻ là số tiền định dạng Việt Nam (vd 1.220.000đ). */
-    const value = page
-      .locator("strong")
-      .filter({ hasText: /đ$/ })
+    const kpi = page.getByRole("region", { name: "Chỉ số kỳ" });
+    await expect(kpi).toBeVisible();
+
+    /* Thẻ "Doanh thu thực thu": giá trị tiền định dạng Việt Nam khớp
+     * analytics.collectedRevenue, phụ đề đúng số vé đã thu. */
+    const incomeCard = kpi
+      .locator("article")
+      .filter({ hasText: "Doanh thu thực thu" })
       .first();
-    await expect(value).toBeVisible();
+    await expect(incomeCard).toBeVisible();
+
+    const expectedValue = `${collectedRevenue!.toLocaleString("vi-VN")}đ`;
+    await expect(
+      incomeCard.getByText(expectedValue, { exact: true }),
+    ).toBeVisible();
+    await expect(
+      incomeCard.getByText(`${collectedTickets} vé đã thu`, { exact: false }),
+    ).toBeVisible();
+
+    /* Thẻ "Vé đã thu" (phụ đề riêng "Đã ghi nhận thực thu") hiển thị đúng số vé. */
+    const ticketsCard = kpi
+      .locator("article")
+      .filter({ hasText: "Đã ghi nhận thực thu" })
+      .first();
+    await expect(ticketsCard).toBeVisible();
+    await expect(
+      ticketsCard.getByText(String(collectedTickets), { exact: true }),
+    ).toBeVisible();
   });
 });
