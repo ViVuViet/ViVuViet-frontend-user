@@ -14,6 +14,10 @@ import { useTripsStore } from "@/global-states/trips-store";
 import type { Trip } from "../_data/trips";
 import { formatTripPrice } from "../_data/trips";
 import { companyInitials } from "../_utils/company-initials";
+import {
+  formatHoldCountdown,
+  useHoldCountdown,
+} from "../_hooks/use-hold-countdown";
 
 const CARD =
   "group relative flex w-full flex-col rounded-[var(--radius-md)] border border-[var(--slate-300)] bg-white px-[18px] pt-[15px] pb-4 shadow-[var(--shadow-xs)] transition-[transform,border-color,box-shadow] duration-[var(--dur)] ease-[var(--ease)] hover:-translate-y-0.5 hover:border-[var(--slate-400)] hover:shadow-[var(--shadow-sm)]";
@@ -64,10 +68,19 @@ export function TripCard({ trip }: { trip: Trip }) {
   const openCancel = useTripsStore((state) => state.openCancel);
   const confirmBooking = useTripsStore((state) => state.confirmBooking);
   const confirmingId = useTripsStore((state) => state.confirmingId);
+  const actionError = useTripsStore(
+    (state) => state.actionErrorByBookingId[trip.id],
+  );
   const badge = STATUS_BADGE[trip.status];
   const BadgeIcon = badge.icon;
   const confirming = confirmingId === trip.id;
   const canCancel = trip.canCancel !== false;
+  const { remainingMs, expired } = useHoldCountdown(
+    trip.status === "pending" ? trip.holdExpiresAt : undefined,
+  );
+  const badgeLabel = expired
+    ? "Hết hạn giữ chỗ"
+    : (trip.statusLabel ?? badge.label);
 
   return (
     <article
@@ -84,7 +97,7 @@ export function TripCard({ trip }: { trip: Trip }) {
         </span>
         <span className={`badge ml-auto ${badge.className}`}>
           <BadgeIcon className="size-[13px]" />
-          {trip.statusLabel ?? badge.label}
+          {badgeLabel}
         </span>
       </div>
 
@@ -152,7 +165,7 @@ export function TripCard({ trip }: { trip: Trip }) {
             <button
               aria-busy={confirming}
               className={`${ACTION_BTN} btn-primary ${confirming ? "is-loading" : ""}`}
-              disabled={confirming}
+              disabled={confirming || expired}
               type="button"
               onClick={() => confirmBooking(trip.id)}
             >
@@ -165,6 +178,7 @@ export function TripCard({ trip }: { trip: Trip }) {
           canCancel ? (
             <button
               className={`${ACTION_BTN} btn-ghost`}
+              disabled={expired}
               type="button"
               onClick={() => openCancel(trip.id)}
             >
@@ -180,6 +194,24 @@ export function TripCard({ trip }: { trip: Trip }) {
             <Link className={`${ACTION_BTN} btn-ghost`} href="/#dat-xe">
               Đặt lại chuyến
             </Link>
+          ) : null}
+          {trip.status === "pending" && trip.holdExpiresAt ? (
+            <p
+              className="basis-full text-[11px] font-semibold leading-[1.4] text-[#9a3412]"
+              role="timer"
+            >
+              {expired
+                ? "Đã quá thời gian giữ chỗ, vui lòng đặt lại."
+                : `Giữ chỗ còn ${formatHoldCountdown(remainingMs)}`}
+            </p>
+          ) : null}
+          {actionError ? (
+            <p
+              className="basis-full rounded-[10px] border border-[#fecaca] bg-[var(--red-50)] px-[13px] py-[11px] text-[12.5px] font-medium leading-[1.55] text-[#991b1b]"
+              role="alert"
+            >
+              {actionError}
+            </p>
           ) : null}
         </div>
       </div>

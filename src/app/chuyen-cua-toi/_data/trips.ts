@@ -25,6 +25,8 @@ export type Trip = {
   payNote: string;
   /* false khi đơn đã thu tiền → không cho khách tự hủy; mặc định cho phép */
   canCancel?: boolean;
+  /* Hạn giữ chỗ (ISO) để thẻ đếm ngược; null khi không còn giữ chỗ */
+  holdExpiresAt?: string | null;
   /* Nhãn badge thay thế khi trạng thái API không khớp 5 trạng thái thẻ */
   statusLabel?: string;
   alert?: {

@@ -133,6 +133,7 @@ export function toTrip(booking: BookingResponse): Trip {
       (view === "HOLDING" || view === "CONFIRMED") &&
       collected === 0 &&
       !hasCollected(booking),
+    holdExpiresAt: booking.holdExpiresAt,
     statusLabel: view === "EXPIRED" ? "Hết hạn giữ chỗ" : undefined,
     alert:
       status === "canceled"
