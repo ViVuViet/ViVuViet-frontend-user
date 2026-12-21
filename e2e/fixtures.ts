@@ -1,15 +1,4 @@
 import type { APIRequestContext, Page } from "@playwright/test";
-
-/*
- * Helper chung cho smoke E2E (FE-P03 / F-MISS-02).
- *
- * Nguyên tắc:
- * - Không hardcode secret: mọi thông tin đăng nhập đọc từ biến môi trường
- *   `E2E_*` (xem bảng trong README.md). Thiếu biến → test tự skip với lý do
- *   rõ ràng thay vì fail với thông báo nhiễu.
- * - Đăng nhập qua UI thật (form /dang-nhap) để phủ cả giao diện.
- */
-
 export type E2eRole = "user" | "admin" | "driver";
 
 export type RoleEnv = {
@@ -46,10 +35,6 @@ export function missingEnvHint(role: E2eRole): string {
   return `Thiếu biến môi trường E2E_* cho vai trò "${role}" (E2E_${role.toUpperCase()}_EMAIL/PASSWORD/BASE_URL) — xem e2e/README.md`;
 }
 
-/*
- * Đăng nhập qua form /dang-nhap; trả về true khi ứng dụng đã điều hướng khỏi
- * màn đăng nhập (login-store chờ 600ms rồi `router.push` về trang chủ).
- */
 export async function loginViaUi(page: Page, role: E2eRole): Promise<boolean> {
   const env = roleEnv(role);
   if (!env) return false;
@@ -59,14 +44,12 @@ export async function loginViaUi(page: Page, role: E2eRole): Promise<boolean> {
   await page.getByLabel("Mật khẩu", { exact: true }).fill(env.password);
   await page.getByRole("button", { name: "Đăng nhập" }).click();
 
-  /* Sau đăng nhập ứng dụng điều hướng về trang chủ/khu vực vai trò. */
   await page.waitForURL((url) => !url.pathname.startsWith("/dang-nhap"), {
     timeout: 15_000,
   });
   return true;
 }
 
-/* Mở URL tuyệt đối trên môi trường của một vai trò cụ thể. */
 export function roleUrl(role: E2eRole, path: string): string {
   const env = roleEnv(role);
   if (!env) {
@@ -75,15 +58,6 @@ export function roleUrl(role: E2eRole, path: string): string {
   return `${env.baseURL}${path}`;
 }
 
-/* ------------------------------------------------------------------------- *
- * Fixture chuyến mở bán cho ngày mai (Luồng 1)
- *
- * Seed demo tạo chuyến tương đối theo thời điểm seed (`now.plusDays(1)`), nên
- * vài ngày sau khi seed thì ngày mai không còn chuyến SCHEDULED/OPEN nào để
- * tìm và đặt. Helper kiểm tra API công khai `/trips` trước; chỉ khi trống mới
- * dùng API quản trị thật (tạo chuyến nháp → phân công xe/tài xế → mở bán) để
- * chuẩn bị một chuyến có thật trong DB, không mock/không sửa code app.
- * ------------------------------------------------------------------------- */
 
 export const API_BASE_URL =
   process.env.E2E_API_BASE_URL ?? "http://localhost:8080";
@@ -115,7 +89,6 @@ type CompanyDriver = {
   fullName?: string;
 };
 
-/* Ngày mai theo giờ máy (yyyy-MM-dd) — khớp ngày mặc định của form tìm chuyến. */
 function tomorrowDate(): string {
   const date = new Date();
   date.setDate(date.getDate() + 1);
@@ -219,13 +192,11 @@ async function createOpenTrip(
   const code = `E2E-${Date.now().toString(36).toUpperCase()}`;
   let trip: FixtureTrip | null = null;
 
-  /* Thử vài khung giờ trong ngày để tránh trùng lịch xe/tài xế với chuyến khác. */
   const slots = [12, 15, 18, 6, 21];
   for (const hour of slots) {
     if (trip) break;
     const departure = `${departureDate}T${String(hour).padStart(2, "0")}:00:00+07:00`;
     const arrival = `${departureDate}T${String(hour + 2).padStart(2, "0")}:00:00+07:00`;
-    /* Khóa đặt vé 30 phút trước giờ khởi hành (BE yêu cầu cutoff < departure). */
     const cutoff = `${departureDate}T${String(hour - 1).padStart(2, "0")}:30:00+07:00`;
     const created = await callApi<TripCard>(request, "POST", `/bus-companies/${companyId}/trips`, token, {
       wsRequest: {
@@ -264,7 +235,6 @@ async function createOpenTrip(
   return trip;
 }
 
-/* Đảm bảo ngày mai có chuyến SCHEDULED/OPEN còn ghế trống cho tuyến tìm kiếm. */
 export async function ensureBookableTripFixture(
   request: APIRequestContext,
   originName: string,

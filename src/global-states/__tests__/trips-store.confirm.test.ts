@@ -1,14 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-
 import { ApiError } from "@/api/types";
 import { makeBooking, makeTicket } from "@/test/fixtures/bookings";
 import { toTrip } from "@/app/chuyen-cua-toi/_utils/to-trip";
 import { COMPLETED_PAGE_SIZE, useTripsStore } from "../trips-store";
-
-/*
- * FE-P02 — xác nhận giữ chỗ: không optimistic CONFIRMED khi API lỗi,
- * ghi lỗi theo thẻ, tải lại danh sách và chặn double-submit (BUG-09/FE-3).
- */
 vi.mock("@/api/booking/api/confirm-booking", () => ({
   confirmBookingAPI: vi.fn(),
 }));
