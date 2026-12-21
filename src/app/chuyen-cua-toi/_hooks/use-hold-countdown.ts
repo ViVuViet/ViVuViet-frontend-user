@@ -6,23 +6,21 @@ import { useEffect, useState } from "react";
  * Đếm ngược thời gian giữ chỗ còn lại của một đơn (BUG-09/FE-3).
  * Trả số ms còn lại (kẹp ≥ 0) và cờ `expired` để thẻ tự vô hiệu nút
  * xác nhận/hủy ngay trên client mà không cần tải lại trang.
+ *
+ * Chỉ lưu mốc `now` trong state và cập nhật bằng interval — phần tính
+ * remaining là giá trị suy ra, tránh setState đồng bộ trong effect.
  */
 export function useHoldCountdown(expiresAt?: string | null) {
   const target = expiresAt ? new Date(expiresAt).getTime() : Number.NaN;
-  const [remainingMs, setRemainingMs] = useState(() =>
-    Number.isNaN(target) ? 0 : Math.max(0, target - Date.now()),
-  );
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    if (Number.isNaN(target)) {
-      setRemainingMs(0);
-      return;
-    }
-    const tick = () => setRemainingMs(Math.max(0, target - Date.now()));
-    tick();
-    const timer = window.setInterval(tick, 1000);
+    if (Number.isNaN(target)) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, [target]);
+
+  const remainingMs = Number.isNaN(target) ? 0 : Math.max(0, target - now);
 
   return {
     remainingMs,
