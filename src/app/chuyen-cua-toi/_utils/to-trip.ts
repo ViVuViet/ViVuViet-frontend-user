@@ -130,7 +130,7 @@ export function toTrip(booking: BookingResponse): Trip {
     seats: seatCodes.length ? `Ghế ${seatCodes.join(", ")}` : "Chưa có ghế",
     payNote: payNote(view, collected, status),
     canCancel:
-      (view === "HOLDING" || view === "CONFIRMED") &&
+      (view === "HOLDING" || view === "CONFIRMED" || view === "BOOKED") &&
       collected === 0 &&
       !hasCollected(booking),
     holdExpiresAt: booking.holdExpiresAt,
