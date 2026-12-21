@@ -1,14 +1,6 @@
 import { describe, expect, it } from "vitest";
-
 import { makeBooking, makeTicket } from "@/test/fixtures/bookings";
-
 import { toTrip } from "../to-trip";
-
-/*
- * FE-P01 — ghi chú thanh toán đọc từ dữ liệu thu tiền thật của API
- * (BUG-01/FE-1): vé bị hủy sau khi thu tiền phải hiển thị "đã thu …
- * chờ hoàn", không được hiện "chưa thanh toán".
- */
 describe("toTrip — ghi chú thanh toán theo tiền đã thu (BUG-01/FE-1)", () => {
   it("đơn hủy mà đã thu tiền hiện 'Đã thu … · chờ hoàn' thay vì chưa thanh toán", () => {
     const trip = toTrip(

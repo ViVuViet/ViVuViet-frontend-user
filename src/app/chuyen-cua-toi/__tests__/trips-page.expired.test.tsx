@@ -2,18 +2,12 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
-
 import type { BookingResponse } from "@/api/booking/api/types";
 import { COMPLETED_PAGE_SIZE, useTripsStore } from "@/global-states/trips-store";
 import { makeBooking } from "@/test/fixtures/bookings";
 import { jsonEnvelope } from "@/test/helpers/api";
 import { server } from "@/test/msw/server";
 import { TripsPage } from "../_components/trips-page";
-
-/*
- * FE-P02 — đơn quá hạn giữ chỗ trên trang "Chuyến của tôi" (BUG-09/FE-3):
- * thẻ hiện "Hết hạn giữ chỗ", không còn nút xác nhận/hủy.
- */
 const BOOKINGS_URL = "http://localhost:8080/me/bookings";
 
 function serveBookings(content: BookingResponse[]) {
@@ -51,7 +45,6 @@ function resetTripsStore() {
 beforeEach(() => {
   resetTripsStore();
 });
-
 describe("TripsPage — đơn hết hạn giữ chỗ (BUG-09/FE-3)", () => {
   it("đơn viewStatus EXPIRED hiện 'Hết hạn giữ chỗ' ở tab đã hủy và không có nút thao tác", async () => {
     serveBookings([
@@ -73,7 +66,6 @@ describe("TripsPage — đơn hết hạn giữ chỗ (BUG-09/FE-3)", () => {
     expect(screen.queryByRole("button", { name: "Hủy vé" })).not.toBeInTheDocument();
     expect(screen.getByText(/· chưa thanh toán/)).toBeInTheDocument();
   });
-
   it("đơn HOLDING còn hạn hiển thị nút Xác nhận và đồng hồ giữ chỗ", async () => {
     const holdExpiresAt = new Date(Date.now() + 4 * 60_000).toISOString();
     serveBookings([
@@ -95,7 +87,6 @@ describe("TripsPage — đơn hết hạn giữ chỗ (BUG-09/FE-3)", () => {
       expect(screen.getByRole("button", { name: "Hủy vé" })).toBeEnabled(),
     );
   });
-
   it("đơn HOLDING nhưng hạn giữ chỗ đã qua (lazy expire ở server) → thẻ tự vô hiệu nút", async () => {
     serveBookings([
       makeBooking({
