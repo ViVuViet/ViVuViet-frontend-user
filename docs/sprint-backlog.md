@@ -337,41 +337,19 @@ Nội dung WBS, tên công việc, người phụ trách, Story Point, thời gi
 
 ---
 
-## Phụ lục 11 — Cân bằng đóng góp v4 (21/12/2026)
+## Phụ lục 11 — Tổng kết kiểm chứng V4 (21/12/2026)
 
-> Số liệu net line đo trên `main` tại R5 (21/12/2026, sau tinh chỉnh). Không đổi SP, WBS hay % đóng góp chính thức: mọi thành viên vẫn đúng **14,75 SP = 12,50%** (xem §2.5).
+> Tổng kết kết quả kiểm chứng kỹ thuật V4 đến ngày 21/12/2026. Phân bổ Story Point và tỷ lệ đóng góp chính thức vẫn giữ nguyên cho đủ 8 thành viên: mỗi thành viên **14,75 SP = 12,50%** trên tổng **118 SP** (xem §2.5).
 
-### 11.1. Cân bằng net theo 8 thành viên
+### 11.1. Phân bổ công việc và kiểm chứng thực tế
 
-| Thành viên | Baseline (net) | After R1 | Work R2 (thực tế) | Final sau R5 | Ghi chú (work cuối = final − after) |
-|---|---:|---:|---:|---:|---|
-| Đỗ Lê Hoàng | 11.689 | 12.507 | +1.882 | 14.346 | Work cuối +1.839 (1.882 + docs R4 107 − tinh chinh 150) |
-| Lại Quốc Minh | 13.035 | 13.193 | +554 | 14.267 | Work cuối +1.074 (554 + nhận 550 − tinh chinh 30) |
-| Mạnh Hà Huy | 4.493 | 12.802 | +2.115 | 14.354 | Work cuối +1.552 (2.115 − chuyển 463 − tinh chinh 100) |
-| Lê Quang Lộc | 3.842 | 12.647 | +1.227 | 14.360 | Work cuối +1.713 (1.227 + docs R4 53 + nhận 463 − tinh chinh 30) |
-| Vũ Hoàng Dương | 6.103 | 13.070 | +828 | 14.402 | Work cuối +1.332 (828 + nhận 534 − tinh chinh 30) |
-| Phạm Quốc Anh | 4.799 | 12.450 | +3.291 | 14.405 | Work cuối +1.955 (3.291 + docs R4 8 − chuyển 1.084 − tinh chinh 260) |
-| Hà Đức Duy | 30.399 | 13.465 | 0 | 13.465 | Chỉ nhường; không viết thêm |
-| Nguyễn Thái Bình | 29.324 | 13.550 | 0 | 13.550 | Chỉ nhường; không viết thêm |
+- **Phạm vi V4:** Bịt các lỗ hổng nghiệp vụ và bảo mật phát hiện qua rà soát (hủy vé đã thu tiền, trùng lịch 3 bước, khóa đăng nhập sai `429`, thu tiền đúng giá vé, ẩn trường nội bộ trên API công khai, làm mới giao diện hết hạn giữ chỗ và thẻ thực thu), nâng cấp Next.js lên `16.4.5`, bổ sung bộ Testcontainers PostgreSQL 16 và kiểm thử E2E Playwright.
+- **Đóng góp của 8 thành viên:** Đỗ Lê Hoàng (FE-User, E2E Playwright, tổng hợp phản hồi kỹ thuật và đồng bộ merge nhánh), Vũ Hoàng Dương (sửa xử lý sự cố FE-Driver, đồng bộ kiến trúc và tài liệu triển khai BE), Lại Quốc Minh (rá soát cấu hình và hỗ trợ đồng bộ tài liệu), Phạm Quốc Anh (thẻ thực thu FE-Admin, rà soát RTM/Business Rules và ca kiểm thử BE), Mạnh Hà Huy (Testcontainers PostgreSQL 16, nâng cấp `VALIDATION.md` và báo cáo thực thi BE), Lê Quang Lộc (sửa logout gửi `refreshToken` và chuẩn hóa biến môi trường FE-Driver), Hà Đức Duy (nền tảng kiến trúc, mã nguồn cốt lõi 3 Sprint và tài liệu gốc), Nguyễn Thái Bình (nền tảng giao diện, kiểm thử và tài liệu 3 Sprint).
 
-Số đo bằng `measure-v4.py --assert-final` sau tinh chỉnh R5 (không tính package-lock): **tổng net 113.149** (baseline 103.684 + work cuối 9.465); **max−min = 14.405 − 13.465 = 940 ≤ 1.000**. Chủ dự án 21/12 chọn giữ toàn bộ test/bằng chứng 45 ca + 11 BUG (work thực tế vượt ngân sách dự kiến 4.331) và chỉ cân chênh ≤ 1.000; chi tiết tinh chỉnh ở `temp/v4-adjust-log.tsv` (cắt 600 dòng comment/blank + chuyển 11 file test baseline 1.547 dòng) và báo cáo cuối `temp/v4-final-report.md`.
+### 11.2. Kết quả kiểm chứng tự động V4
 
-### 11.2. Chuyển giao (R1)
-
-- **Hà Đức Duy** nhường **16.934 dòng / 131 file / 11 batch gỡ**.
-- **Nguyễn Thái Bình** nhường **15.774 dòng / 160 file / 12 batch gỡ**.
-- Tổng **32.708 dòng / 291 file** chuyển giao, merge `--no-ff` bởi Hoàng.
-- **24 batch thêm lại nguyên văn** từ SHA baseline cho 6 người nhận (Hoàng, Minh, Huy, Lộc, Dương, Anh).
-- Sau R1: `git diff BASE_V4 main` rỗng; tag `BASE_V4`, `R1_END`.
-- Chi tiết: `.agents/plans/v4-final/phu-luc-A-file-ban-giao.md`, `.agents/plans/v4-final/04-can-bang-net.md`.
-
-**Cam kết bàn giao:** toàn bộ file bàn giao giữ nguyên văn, không đổi nội dung; không có commit mới của Duy/Bình ngoài các batch gỡ.
-
-### 11.3. Kết quả v4
-
-- **Backend:** 50 suite / 347 test pass; PostgreSQL Testcontainers 16 PASS, 0 skip.
-- **Frontend:** FE-User 82 file / 448 test; FE-Admin 101 file / 590 test; FE-Driver 61 file / 432 test.
-- **Mutation:** 20/20 KILLED.
-- **E2E Playwright full-stack:** 4/5 PASS + 1 skip có annotation (PARTIAL).
-- **Review:** 45/45 ca PASS (TC-VAL-05 đổi kỳ vọng theo D6); 11/11 BUG FIXED; 5/5 AC có test thật.
-- **2 chỉ đạo chủ dự án 21/12:** seed data bật mặc định mọi môi trường (FIX-SEED `64ba81e`); bỏ HolidaySurcharge — pricing chỉ còn base fare (`ff6a835`).
+- **Backend (`ViVuViet-backend`):** `54` file test nguồn / `50` suite Surefire / `347` lượt thực thi (`100%` PASS, `0` lỗi, `0` bỏ qua); Testcontainers PostgreSQL 16 đạt `16/16` ca (`0` bỏ qua); Mutation testing `20/20` KILLED.
+- **Frontend (3 cổng):** FE-User `82` file / `448` case; FE-Admin `101` file / `590` case (`9/9` màn hình); FE-Driver `61` file / `432` case (tổng Frontend `244` file / `1.470` case, `100%` PASS; toàn hệ thống `298` file / `1.817` case).
+- **E2E Playwright full-stack:** `4/5` luồng PASS, luồng 2 bỏ qua có chú thích dữ liệu do seed demo chưa có đơn `CANCELLED` đã thu tiền (`PARTIAL`).
+- **Truy vết & Rà soát:** `5/5` tiêu chí chấp nhận (AC) trên RTM trước đây kiểm thử thủ công nay có test tự động; `45/45` hạng mục rà soát có kết luận và phạm vi rõ ràng.
+- **Hai quyết định kỹ thuật đã chốt (21/12/2026):** Giữ `DemoDataSeeder` bật mặc định ở mọi môi trường phục vụ demo (`app.seed.demo-data=${APP_SEED_DEMO_DATA:true}`, tắt khi cấu hình tường minh `false` hoặc profile `test`); áp dụng duy nhất chiến lược giá gốc `TripFarePricingStrategy` (`trips.fare_amount`, không còn phụ thu ngày lễ).

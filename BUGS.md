@@ -3,7 +3,7 @@
 Cập nhật sau đợt **fix toàn bộ bug + rà soát chéo toàn bộ mã nguồn (code audit) + bổ sung test hồi
 quy** và đợt **v4 review (21/12/2026): fix BUG-01/BUG-09, nâng Next 16.4.5**.
 Baseline hiện tại: `npm run test` → **82 file / 448 case pass**
-(trước v4: 77 file / 409 case), `npx tsc --noEmit` sạch, `npm run lint` 0 error
+(mốc 14/12/2026: 77 file / 409 case), `npx tsc --noEmit` sạch, `npm run lint` 0 error
 (chỉ còn 1 warning `<img>` có sẵn `src/components/ui/brand.tsx`), `npm run build` xanh
 (Next 16.4.5).
 
@@ -15,7 +15,7 @@ Baseline hiện tại: `npm run test` → **82 file / 448 case pass**
     `"Đã thu … · chờ hoàn"`, CONFIRMED + collected → `"Đã thanh toán …"`,
     ẩn nút Hủy vé khi đơn đã thu tiền (`canCancel=false`) —
     `src/app/chuyen-cua-toi/_utils/to-trip.ts`, `src/api/booking/api/types.ts`.
-  - Test: `chuyen-cua-toi/_utils/__tests__/to-trip-payment.test.ts` (FE-P01, 9 case),
+  - Test: `chuyen-cua-toi/_utils/__tests__/to-trip-payment.test.ts` (9 case),
     `chuyen-cua-toi/_components/__tests__/trip-card.view-status.test.tsx`.
 - **BUG-09 (FE-3) — FIXED — Đơn quá hạn giữ chỗ vẫn "Chờ xác nhận", không báo lỗi xác nhận.**
   - Fix: ưu tiên `viewStatus` do BE suy ra; đơn EXPIRED hiện nhãn **"Hết hạn giữ chỗ"**
