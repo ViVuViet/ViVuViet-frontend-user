@@ -11,7 +11,7 @@
 - **Quản lý trạng thái & Server State:** Zustand + TanStack React Query
 - **HTTP Client:** Axios (`src/api/client/base.ts`)
 - **Kiểm thử & Chất lượng mã nguồn:** Vitest, Testing Library, MSW v2, TypeScript, ESLint; khung E2E `@playwright/test` tại `e2e/` (xem `e2e/README.md`)
-- **Trạng thái v4 review (21/12/2026):** 82 file / 448 case Vitest xanh, 0 lỗi tsc, 0 lỗi lint, build Next 16.4.5 xanh; `npm audit --omit=dev` còn 1 moderate (`semver` qua `sharp`), 0 high/critical; BUG-01/FE-1 và BUG-09/FE-3 đã sửa (`BUGS.md`)
+- **Trạng thái v4 review (21/12/2026):** 82 file / 449 case Vitest xanh, 0 lỗi tsc, 0 lỗi lint, build Next 16.4.5 xanh; `npm audit --omit=dev` còn 1 moderate (`semver` qua `sharp`), 0 high/critical; BUG-01/FE-1 và BUG-09/FE-3 đã sửa (`BUGS.md`)
 
 ---
 

@@ -9,7 +9,7 @@
   lớp API (envelope/refresh 401), component UI auth/modal/booking, luồng tích hợp MSW.
 - **Out-of-scope**: `design/` (tài liệu tĩnh), trang Next render thật (E2E),
   backend `../ViVuViet-backend`.
-- Kết quả thực thi hiện tại sau V4 (`npm test -- --run`): **82 file test / 448 case pass 100%**
+- Kết quả thực thi hiện tại sau V4 (`npm test -- --run`): **82 file test / 449 case pass 100%**
   (`0` fail, `0` skip; mốc 14/12/2026: `77` file / `409` case).
 - E2E Playwright (`e2e/` — `5` luồng): chạy thực tế cùng Backend + seed demo đạt `4/5` PASS (`E2E_PARTIAL` — luồng 2 skip có chú thích do seed chưa có đơn `CANCELLED` đã thu tiền, xem `e2e/README.md`).
 
@@ -17,10 +17,10 @@
 
 | Tầng kiểm thử | Số file | Số case | Tiêu chí phân loại |
 |---|---:|---:|---|
-| **Functional** | 41 (+3) | 247 (+27) | Logic thuần: validators, mappers (`to-ride`, `to-seat-layout`, `to-trip`), formatters, storage, Zustand stores thuần (kể cả `trips-store.confirm` mock API), `api/types`, pure hooks (`use-countdown`) |
+| **Functional** | 41 (+3) | 248 (+28) | Logic thuần: validators, mappers (`to-ride`, `to-seat-layout`, `to-trip`), formatters, storage, Zustand stores thuần (kể cả `trips-store.confirm` mock API), `api/types`, pure hooks (`use-countdown`) |
 | **UI** | 23 (+1) | 108 (+9) | Component React thuần (`render` với RTL): trạng thái UI, tương tác người dùng, a11y/role/keyboard (`TripCard` viewStatus, `AuthField`, `ConfirmModal`, …) |
 | **Integration** | 18 (+1) | 93 (+3) | Tích hợp MSW/HTTP: Axios `interceptor`, endpoints, `trips-page.expired` (MSW), luồng component kết nối API (`SeatMap`, `CancelModal`, `TripsPage`, …) |
-| **Tổng cộng** | **82** | **448** | Pass 100% (Vitest + jsdom + RTL + MSW) |
+| **Tổng cộng** | **82** | **449** | Pass 100% (Vitest + jsdom + RTL + MSW) |
 
 ## 2. Tham chiếu
 
@@ -137,7 +137,7 @@
 ## 11. Entry/exit criteria
 
 - **Entry**: đã cài devDeps test, `npm run lint` + `npx tsc --noEmit` xanh.
-- **Exit**: 448/448 case pass (82 file); toàn bộ `BUG-CUS-01..20` + `BUG-01`/`BUG-09` (review v4) đã được xử lý và khóa hồi quy trong `BUGS.md`; không `.skip`, không `it.fails`, không nới assertion.
+- **Exit**: 449/449 case pass (82 file); toàn bộ `BUG-CUS-01..20` + `BUG-01`/`BUG-09` (review v4) đã được xử lý và khóa hồi quy trong `BUGS.md`; không `.skip`, không `it.fails`, không nới assertion.
 
 ## 12. Lệch đã biết / rủi ro còn lại
 

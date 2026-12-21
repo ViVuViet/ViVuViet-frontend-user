@@ -349,7 +349,7 @@ Nội dung WBS, tên công việc, người phụ trách, Story Point, thời gi
 ### 11.2. Kết quả kiểm chứng tự động V4
 
 - **Backend (`ViVuViet-backend`):** `54` file test nguồn / `50` suite Surefire / `347` lượt thực thi (`100%` PASS, `0` lỗi, `0` bỏ qua); Testcontainers PostgreSQL 16 đạt `16/16` ca (`0` bỏ qua); Mutation testing `20/20` KILLED.
-- **Frontend (3 cổng):** FE-User `82` file / `448` case; FE-Admin `101` file / `590` case (`9/9` màn hình); FE-Driver `61` file / `432` case (tổng Frontend `244` file / `1.470` case, `100%` PASS; toàn hệ thống `298` file / `1.817` case).
+- **Frontend (3 cổng):** FE-User `82` file / `449` case; FE-Admin `101` file / `590` case (`9/9` màn hình); FE-Driver `61` file / `432` case (tổng Frontend `244` file / `1.471` case, `100%` PASS; toàn hệ thống `298` file / `1.818` case).
 - **E2E Playwright full-stack:** `4/5` luồng PASS, luồng 2 bỏ qua có chú thích dữ liệu do seed demo chưa có đơn `CANCELLED` đã thu tiền (`PARTIAL`).
 - **Truy vết & Rà soát:** `5/5` tiêu chí chấp nhận (AC) trên RTM trước đây kiểm thử thủ công nay có test tự động; `45/45` hạng mục rà soát có kết luận và phạm vi rõ ràng.
 - **Hai quyết định kỹ thuật đã chốt (21/12/2026):** Giữ `DemoDataSeeder` bật mặc định ở mọi môi trường phục vụ demo (`app.seed.demo-data=${APP_SEED_DEMO_DATA:true}`, tắt khi cấu hình tường minh `false` hoặc profile `test`); áp dụng duy nhất chiến lược giá gốc `TripFarePricingStrategy` (`trips.fare_amount`, không còn phụ thu ngày lễ).
