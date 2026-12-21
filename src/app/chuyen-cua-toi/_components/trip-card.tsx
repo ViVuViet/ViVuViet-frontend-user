@@ -67,6 +67,7 @@ export function TripCard({ trip }: { trip: Trip }) {
   const badge = STATUS_BADGE[trip.status];
   const BadgeIcon = badge.icon;
   const confirming = confirmingId === trip.id;
+  const canCancel = trip.canCancel !== false;
 
   return (
     <article
@@ -83,7 +84,7 @@ export function TripCard({ trip }: { trip: Trip }) {
         </span>
         <span className={`badge ml-auto ${badge.className}`}>
           <BadgeIcon className="size-[13px]" />
-          {badge.label}
+          {trip.statusLabel ?? badge.label}
         </span>
       </div>
 
@@ -160,7 +161,8 @@ export function TripCard({ trip }: { trip: Trip }) {
               </span>
             </button>
           ) : null}
-          {trip.status === "confirmed" || trip.status === "pending" ? (
+          {(trip.status === "confirmed" || trip.status === "pending") &&
+          canCancel ? (
             <button
               className={`${ACTION_BTN} btn-ghost`}
               type="button"
